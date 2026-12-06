@@ -99,6 +99,7 @@ tbody tr.sel td{background:rgba(190,40,40,.30)}
 </head>
 <body>
 <div class="bar">
+ <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>💰 कुल राशि (Rs)</b><input id="tgt" inputmode="decimal" autocomplete="off" placeholder="जैसे 33000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgtTyped()" onkeydown="if(event.key==='Enter'){tgtApply();this.blur()}"><button onclick="tgtApply()">लागू करें</button></div>
  <button onclick="newInvoice()">+ नया बिल</button>
  <button onclick="openSp()">📂 सेव बिल</button>
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
@@ -427,6 +428,49 @@ function calc(){
 }
 function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
 fit();window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);
+
+/* ---- कुल राशि लिखने पर सभी आइटम की राशि अपने-आप एडजस्ट ---- */
+let SNAP=null,tgtT=null;
+function tgtSnap(){calc();SNAP=[...tb.rows].map(tr=>{const i=tr.querySelectorAll('input,textarea');let r=pn(i[2].value);return isNaN(r)?null:r})}
+function tgtTyped(){clearTimeout(tgtT);tgtT=setTimeout(tgtApply,700)}
+function tgtApply(){
+ clearTimeout(tgtT);
+ const T=Math.round(pf(document.getElementById('tgt').value.replace(/[^0-9.]/g,'')));
+ const msg=document.getElementById('msg');
+ if(!(T>0))return;
+ if(!SNAP)tgtSnap();
+ calc();
+ const rows=[];
+ [...tb.rows].forEach((tr,k)=>{
+  const i=tr.querySelectorAll('input,textarea'),r0=SNAP[k];
+  if(r0===null||r0===undefined||!(r0>0))return;
+  let q=parseFloat(i[1].value);if(isNaN(q))q=1;
+  rows.push({i,q,r0,cr:pf(i[5].value),sr:pf(i[7].value)});
+ });
+ if(!rows.length){msg.textContent='पहले आइटम और रेट भरें';setTimeout(()=>msg.textContent='',4000);return}
+ const fw=(o,r)=>{const a=f(o.q*r),c=f(a*o.cr/100),s=f(a*o.sr/100);return Math.round(f(a+c+s))};
+ const cur=rows.reduce((t,o)=>t+fw(o,o.r0),0);
+ if(!(cur>0))return;
+ const k=T/cur;
+ rows.forEach(o=>{o.r=Math.max(1,Math.round(o.r0*k))});
+ let D=T-rows.reduce((t,o)=>t+fw(o,o.r),0);
+ if(D!==0){
+  const cand=[...rows].sort((x,y)=>((y.q===1)-(x.q===1))||(fw(y,y.r)-fw(x,x.r)));
+  for(const o of cand){
+   const Rt=fw(o,o.r)+D;if(Rt<=0)continue;
+   const base=Rt/(o.q*(1+(o.cr+o.sr)/100));let ok=false;
+   for(const d of [0,1,2]){const st=Math.pow(10,-d),r0=Math.round(base/st);
+    for(let j=-4;j<=4&&!ok;j++){const rr=+((r0+j)*st).toFixed(d);if(rr>0&&fw(o,rr)===Rt){o.r=rr;ok=true}}
+    if(ok)break}
+   if(ok){D=0;break}
+  }
+ }
+ rows.forEach(o=>{o.i[2].value='Rs:-'+rateStr(o.r)});
+ calc();
+ const got=rows.reduce((t,o)=>t+fw(o,o.r),0);
+ msg.textContent=got===T?'कुल राशि Rs '+T+' के हिसाब से सभी आइटम एडजस्ट हो गए':'लगभग एडजस्ट हुआ (Rs '+got+')';
+ setTimeout(()=>msg.textContent='',5000);
+}
 let ZF=1;
 function fitScreen(){const pg=document.getElementById('page'),w=document.querySelector('.wrap');if(!pg||!w)return;
  pg.style.zoom='';const full=pg.offsetWidth,avail=document.documentElement.clientWidth-20;ZF=Math.min(1,avail/full);pg.style.zoom=ZF<1?ZF:'';}
