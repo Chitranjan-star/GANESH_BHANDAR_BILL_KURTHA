@@ -127,6 +127,9 @@ body.cap .sig{margin-top:10px}
 <img id="pimg" alt="">
 <div class="bar">
  <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>💰 कुल राशि (Rs)</b><input id="tgt" inputmode="decimal" autocomplete="off" placeholder="जैसे 33000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgtTyped()" onkeydown="if(event.key==='Enter'){tgtApply();this.blur()}"><button onclick="tgtApply()">लागू करें</button></div>
+ <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>🧾 GST से पहले कुल (Rs)</b><input id="tgp" inputmode="decimal" autocomplete="off" placeholder="जैसे 28000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgpTyped()" onkeydown="if(event.key===\'Enter\'){tgpApply();this.blur()}"><button onclick="tgpApply()">लागू करें</button></div>
+ <label style="align-self:center;color:var(--text);font-size:14px"><input type="checkbox" id="eq" checked onchange="setEq()"> आखिरी Amount = Amount (बिना GST)</label>
+ <div style="flex:1 0 100%;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>➕ झटपट जोड़ें</b><input id="qn" list="prods" autocomplete="off" placeholder="सामान" oninput="qaName()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:130px"><input id="qq" inputmode="decimal" autocomplete="off" placeholder="Qty" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:60px"><input id="qr" inputmode="decimal" autocomplete="off" placeholder="Rate" oninput="qaCalc('r')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:80px"><input id="qg" inputmode="decimal" autocomplete="off" placeholder="GST %" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:64px"><input id="qw" inputmode="decimal" autocomplete="off" placeholder="GST सहित राशि" oninput="qaCalc('a')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><input id="qb" readonly placeholder="बिना GST राशि" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><button onclick="qaAdd()">बिल में जोड़ें</button></div>
  <button onclick="newInvoice()">+ नया बिल</button>
  <button onclick="openSp()">📂 सेव बिल</button>
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
@@ -241,7 +244,7 @@ document.addEventListener('pointerdown',e=>{if(!ddIn)return;if(dd.contains(e.tar
 let MAP={};try{MAP=JSON.parse(localStorage.getItem('gstmap')||'{}')}catch(e){}
 function saveMap(){try{localStorage.setItem('gstmap',JSON.stringify(MAP))}catch(e){}}
 const tb=document.getElementById('tb');
-const cell='<td><div class="split one"><input class="r" readonly><input class="r" readonly></div></td>';
+const cell='<td><div class="split one"><input class="r" inputmode="decimal" autocomplete="off" onfocus="if(this.value)this.value=this.value.replace(/[^0-9.]/g,\'\');this.select()" oninput="amEdit(this)" onchange="calc()"><input class="r" readonly></div></td>';
 const tcell='<td><div class="split one"><input class="r" inputmode="decimal" autocomplete="off" onfocus="if(this.value)this.value=this.value.replace(/[^0-9.]/g,\'\');this.select()" oninput="totEdit(this)" onchange="calc()"><input class="r" readonly></div></td>';
 const rcell='<td><div class="split sp2"><input class="r" inputmode="decimal" onfocus="rdOpen(this)" onclick="rdOpen(this)" oninput="rateEdit(this)" onchange="fmtRate(this)"><input class="r" readonly onclick="nilOpen(this)"></div></td>';
 function addRow(){
@@ -254,6 +257,19 @@ const rs=v=>'Rs:-'+f(v).toFixed(2);
 const pf=v=>parseFloat(v)||0;
 function split(v){const r=Math.floor(Math.abs(v)),p=Math.round((Math.abs(v)-r)*100);return [r,String(p).padStart(2,'0')]}
 function setGst(){const g=pf(document.getElementById('gst').value);const h=g?String(g/2):'';document.getElementById('cr').value=h;document.getElementById('sr').value=h;calc()}
+function amEdit(el){
+ const i=el.closest('tr').querySelectorAll('input');
+ const T=pf(el.value.replace(/[^0-9.]/g,''));
+ if(!(T>0)){return}
+ let q=parseFloat(i[1].value);if(!(q>0))q=1;
+ const base=T/q;let best=null,bd=1e9;
+ for(const d of [0,1,2]){const st=Math.pow(10,-d),r0=Math.round(base/st);
+  for(let k=-3;k<=3;k++){const rr=+((r0+k)*st).toFixed(d);if(rr<=0)continue;const dv=Math.abs(f(q*rr)-T);if(dv<bd-1e-9){bd=dv;best=rr}}
+  if(bd<0.005)break}
+ if(best===null)best=+base.toFixed(2);
+ i[2].value='Rs:-'+rateStr(best);
+ calc();
+}
 function totEdit(el){
  calc();
  const i=el.closest('tr').querySelectorAll('input');
@@ -262,8 +278,8 @@ function totEdit(el){
  let q=parseFloat(i[1].value);
  if(!(q>0))q=1;
  const cr=pf(i[5].value),sr=pf(i[7].value);
- const fw=r=>{const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100);return f(a+c+s)};
- const base=T/(1+(cr+sr)/100)/q;let best=null,bd=1e9;
+ const fw=r=>{const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100);return EQ?a:f(a+c+s)};
+ const base=EQ?T/q:T/(1+(cr+sr)/100)/q;let best=null,bd=1e9;
  {
   for(const d of [0,1,2,3,4]){const st=Math.pow(10,-d),r0=Math.round(base/st);
   for(let k=-4;k<=4;k++){const rr=+((r0+k)*st).toFixed(d);if(rr<=0)continue;const dv=Math.abs(fw(rr)-T);if(dv<bd-1e-9){bd=dv;best=rr}}
@@ -430,6 +446,8 @@ function fitAll(){
  let z=14;set(z);
  while(z>10&&ins.some(e=>e.scrollWidth>e.clientWidth)){z--;set(z)}
 }
+let EQ=true;try{if(localStorage.getItem('eqamt')==='0'){EQ=false;document.getElementById('eq').checked=false}}catch(e){}
+function setEq(){EQ=document.getElementById('eq').checked;try{localStorage.setItem('eqamt',EQ?'1':'0')}catch(e){}calc()}
 function calc(){
  const dc=pf(document.getElementById('cr').value),ds=pf(document.getElementById('sr').value);
  let sum=0,cg=0,sg=0,rsum=0;
@@ -445,13 +463,13 @@ function calc(){
   if(isNaN(q)||isNaN(r)){[3,4,6,8,10].forEach(k=>i[k].value='');i[5].closest('.split').classList.remove('nil');i[7].closest('.split').classList.remove('nil');if(document.activeElement!==i[9])i[9].value='';return}
   const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100),t=f(a+c+s);
   const [a1,a2]=split(a),[t1,t2]=split(t);
-  i[3].value=rs(a);i[4].value='';
+  if(document.activeElement!==i[3])i[3].value=rs(a);i[4].value='';
   i[6].value=c?rs(c):(cr?'':'NIL');i[8].value=s?rs(s):(sr?'':'NIL');i[5].closest('.split').classList.toggle('nil',!cr);i[7].closest('.split').classList.toggle('nil',!sr);if(!cr&&document.activeElement!==i[5])i[5].value='';if(!sr&&document.activeElement!==i[7])i[7].value='';
-  if(document.activeElement!==i[9])i[9].value=rs(Math.round(t));i[10].value='';
-  sum+=a;cg+=c;sg+=s;rsum+=Math.round(t);
+  const lv=EQ?a:Math.round(t);if(document.activeElement!==i[9])i[9].value=rs(lv);i[10].value='';
+  sum+=a;cg+=c;sg+=s;rsum+=lv;
  });
  const w=(id,v)=>document.getElementById(id).value=v?rs(v):'';
- w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?cg:k===1?sg:cg+sg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=rsum?rs(rsum):''
+ w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?cg:k===1?sg:cg+sg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=rsum?rs(f(rsum)):''
  fitAll();
 }
 function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
@@ -463,6 +481,7 @@ function tgtSnap(){calc();SNAP=[...tb.rows].map(tr=>{const i=tr.querySelectorAll
 function tgtTyped(){clearTimeout(tgtT);tgtT=setTimeout(tgtApply,700)}
 function tgtApply(){
  clearTimeout(tgtT);
+ if(EQ){const v=document.getElementById('tgt').value;document.getElementById('tgp').value=v;tgpApply();document.getElementById('tgt').value=v;return}
  const T=Math.round(pf(document.getElementById('tgt').value.replace(/[^0-9.]/g,'')));
  const msg=document.getElementById('msg');
  if(!(T>0))return;
@@ -494,10 +513,104 @@ function tgtApply(){
   }
  }
  rows.forEach(o=>{o.i[2].value='Rs:-'+rateStr(o.r)});
+ document.getElementById('tgp').value='';
  calc();
  const got=rows.reduce((t,o)=>t+fw(o,o.r),0);
  msg.textContent=got===T?'कुल राशि Rs '+T+' के हिसाब से सभी आइटम एडजस्ट हो गए':'लगभग एडजस्ट हुआ (Rs '+got+')';
  setTimeout(()=>msg.textContent='',5000);
+}
+let tgpT=null;
+function tgpTyped(){clearTimeout(tgpT);tgpT=setTimeout(tgpApply,700)}
+function tgpApply(){
+ clearTimeout(tgpT);
+ const T=f(pf(document.getElementById('tgp').value.replace(/[^0-9.]/g,'')));
+ const msg=document.getElementById('msg');
+ if(!(T>0))return;
+ if(!SNAP)tgtSnap();
+ calc();
+ const rows=[];
+ [...tb.rows].forEach((tr,k)=>{
+  const i=tr.querySelectorAll('input,textarea'),r0=SNAP[k];
+  if(r0===null||r0===undefined||!(r0>0))return;
+  let q=parseFloat(i[1].value);if(isNaN(q))q=1;
+  rows.push({i,q,r0});
+ });
+ if(!rows.length){msg.textContent='पहले आइटम और रेट भरें';setTimeout(()=>msg.textContent='',4000);return}
+ const am=(o,r)=>f(o.q*r);
+ const cur=rows.reduce((t,o)=>t+am(o,o.r0),0);
+ if(!(cur>0))return;
+ const k=T/cur;
+ rows.forEach(o=>{o.r=Math.max(1,Math.round(o.r0*k))});
+ let D=f(T-rows.reduce((t,o)=>t+am(o,o.r),0));
+ if(Math.abs(D)>0.004){
+  const cand=[...rows].sort((x,y)=>((y.q===1)-(x.q===1))||(am(y,y.r)-am(x,x.r)));
+  for(const o of cand){
+   const Rt=f(am(o,o.r)+D);if(Rt<=0)continue;
+   let ok=false;
+   for(const d of [0,1,2]){const st=Math.pow(10,-d),b=Rt/o.q,r0=Math.round(b/st);
+    for(let j=-4;j<=4&&!ok;j++){const rr=+((r0+j)*st).toFixed(d);if(rr>0&&Math.abs(am(o,rr)-Rt)<0.004){o.r=rr;ok=true}}
+    if(ok)break}
+   if(ok){D=0;break}
+  }
+ }
+ rows.forEach(o=>{o.i[2].value='Rs:-'+rateStr(o.r)});
+ document.getElementById('tgt').value='';
+ calc();
+ const got=f(rows.reduce((t,o)=>t+am(o,o.r),0));
+ msg.textContent=Math.abs(got-T)<0.005?'GST से पहले कुल Rs '+T+' के हिसाब से सभी आइटम एडजस्ट हो गए':'लगभग एडजस्ट हुआ (Rs '+got+')';
+ setTimeout(()=>msg.textContent='',5000);
+}
+let QS='r';
+function qaItemPct(name){
+ const key=String(name||'').trim().toLowerCase(),m=MAP[key];
+ if(m)return pf(m.c)+pf(m.s);
+ if(PR[key]!==undefined)return PR[key];
+ const d=pf($('cr').value)+pf($('sr').value);
+ return d>0?d:null;
+}
+function qaPct(){const g=$('qg').value.trim();if(g!=='')return pf(g);const x=qaItemPct($('qn').value);return x===null?0:x}
+function qaName(){
+ const x=qaItemPct($('qn').value);
+ $('qg').value=x===null?'':String(x);
+ qaCalc();
+}
+function bestRate(q,T){
+ const base=T/q;let best=null,bd=1e9;
+ for(const d of [0,1,2]){const st=Math.pow(10,-d),r0=Math.round(base/st);
+  for(let k=-3;k<=3;k++){const rr=+((r0+k)*st).toFixed(d);if(rr<=0)continue;const dv=Math.abs(f(q*rr)-T);if(dv<bd-1e-9){bd=dv;best=rr}}
+  if(bd<0.005)break}
+ return best===null?+base.toFixed(2):best;
+}
+function qaVals(){
+ let q=pf($('qq').value);if(!(q>0))q=1;
+ const pct=qaPct();let rate=0,pre=0,wg=0;
+ if(QS==='a'){wg=pf($('qw').value);pre=f(wg/(1+pct/100));rate=pre>0?bestRate(q,pre):0;pre=f(q*rate)}
+ else{rate=pf($('qr').value);pre=f(q*rate);wg=f(pre+f(pre*pct/200)*2)}
+ return {q,rate,pre,wg};
+}
+function qaCalc(src){
+ if(src)QS=src;
+ const v=qaVals();
+ if(QS==='a'){$('qr').value=v.rate?rateStr(v.rate):''}
+ else{$('qw').value=v.pre?String(v.wg):''}
+ $('qb').value=v.pre?rs(v.pre):'';
+}
+function qaAdd(){
+ const m=$('msg'),say=t=>{m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},5000)};
+ const name=$('qn').value.trim(),v=qaVals();
+ if(!name){say('पहले सामान का नाम लिखें');$('qn').focus();return}
+ if(!(v.rate>0)){say('Rate या GST सहित राशि लिखें');return}
+ let tr=[...tb.rows].find(r=>{const i=r.querySelectorAll('input');return !i[0].value.trim()&&!i[1].value.trim()&&!i[2].value.trim()});
+ if(!tr){addRow();tr=tb.rows[tb.rows.length-1]}
+ const i=tr.querySelectorAll('input');
+ i[0].value=name;
+ const u=unitFor(name)||'Pc';
+ i[1].value=v.q+' '+u;
+ i[2].value='Rs:-'+rateStr(v.rate);
+ calc();
+ {const g=$('qg').value.trim(),ip=qaItemPct(name);if(g!==''&&pf(g)!==(ip===null?0:ip))rateSet(i[2],pf(g)/2)}
+ ['qn','qq','qr','qg','qw','qb'].forEach(k=>$(k).value='');QS='r';
+ say('बिल में जोड़ दिया — बिना GST राशि '+rs(v.pre));
 }
 let ZF=1;
 function fitScreen(){const pg=document.getElementById('page'),w=document.querySelector('.wrap');if(!pg||!w)return;
