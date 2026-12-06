@@ -55,9 +55,23 @@ tbody td{border-top:0;border-bottom:0}
 @media print{
  @page{size:A4;margin:0}
  body{background:none}.bar{display:none}.wrap{padding:0;overflow:visible}
- .page{box-sizing:border-box;margin:0;border:2px solid var(--ink);zoom:.97;width:calc(210mm/.97);height:calc(297mm/.97);min-height:0}
+ .page{box-sizing:border-box;margin:0}
  input{-webkit-print-color-adjust:exact}
+ html,body{height:auto;margin:0;padding:0}
+ :root{padding-top:0;padding-bottom:0}
+ .page{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:var(--paper)!important}
+ html{background:var(--paper)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:var(--paper)!important}
+ html,body{width:210mm!important;max-width:210mm!important;height:296mm!important;overflow:hidden!important}
+ .wrap{width:210mm!important;max-width:210mm!important;overflow:hidden!important;padding:0!important;margin:0!important}
+ .page{zoom:1!important;transform:none!important;width:210mm!important;max-width:210mm!important;min-width:0!important;height:296mm!important;min-height:0!important;margin:0!important;overflow:hidden;break-after:avoid;page-break-after:avoid;padding:4mm 5mm}
+ .top{margin-top:0}
+ td input{height:24px;font-size:14px;padding-top:0;padding-bottom:0}
+ td textarea{height:24px;min-height:24px;font-size:14px;padding-top:2px;padding-bottom:0}
+ .sig{margin-top:10px}
+ .page{border:0}
 }
+.page::after{content:"";position:absolute;left:2mm;right:2mm;top:2mm;bottom:2mm;border:2px solid #000;pointer-events:none;z-index:1}
 .bank{padding:3px 6px;font-weight:700;font-size:16px;vertical-align:top}
 .bank .h{text-decoration:underline}
 .lb{text-align:center;vertical-align:middle;font-weight:700;font-size:13px;height:24px;padding:0 2px;white-space:nowrap}
@@ -95,9 +109,22 @@ tbody tr.sel td{background:rgba(190,40,40,.30)}
 .spi.cur{background:rgba(11,58,74,.18)}
 .spi .del{background:#8b1a1a}
 @media print{#sp{display:none!important}}
+
+/* capture layout: same as print, used to make the A4 image */
+body.cap .page{zoom:1!important;width:210mm!important;max-width:210mm!important;min-width:0!important;height:297mm!important;min-height:0!important;margin:0!important;overflow:hidden;padding:4mm 5mm;border:0}
+body.cap td input{height:24px;font-size:14px;padding-top:0;padding-bottom:0}
+body.cap td textarea{height:24px;min-height:24px;font-size:14px;padding-top:2px;padding-bottom:0}
+body.cap .sig{margin-top:10px}
+#pimg{display:none}
+@media print{
+ html.imgprint,html.imgprint body{width:auto!important;max-width:none!important;height:auto!important;max-height:290mm!important;overflow:hidden!important;margin:0!important;padding:0!important;position:static!important}
+ html.imgprint .wrap,html.imgprint .bar{display:none!important}
+ html.imgprint #pimg{display:block;position:static;width:99%;height:auto;max-height:290mm;object-fit:contain;object-position:top center;margin:0 auto!important;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
+<img id="pimg" alt="">
 <div class="bar">
  <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>💰 कुल राशि (Rs)</b><input id="tgt" inputmode="decimal" autocomplete="off" placeholder="जैसे 33000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgtTyped()" onkeydown="if(event.key==='Enter'){tgtApply();this.blur()}"><button onclick="tgtApply()">लागू करें</button></div>
  <button onclick="newInvoice()">+ नया बिल</button>
@@ -108,7 +135,8 @@ tbody tr.sel td{background:rgba(190,40,40,.30)}
  <button id="delb" onclick="delSel()" style="background:#8b1a1a">🗑 हटाएँ</button>
  <button id="clrb" onclick="clearBill()" style="background:#8b1a1a">🧹 क्लियर</button>
  <button onclick="calc()">गणना</button>
- <button id="pdfb" onclick="makePdf()">PDF / प्रिंट (A4)</button>
+ <button id="pdfb" onclick="makePdf()">⬇ PDF डाउनलोड</button>
+ <select id="pcol" onchange="setPaper(this.value)" style="font:inherit;font-size:16px;padding:6px 8px;border:1px solid #555;border-radius:6px"><option value="y">🟨 पीला प्रिंट</option><option value="w">⬜ सफेद प्रिंट</option></select>
  <button onclick="doPrint()">🖨 प्रिंट</button>
  <span id="msg" style="align-self:center;color:var(--text);font-size:14px;max-width:90%;text-align:center"></span>
  <label style="align-self:center;color:var(--text)">अन्य वस्तु GST % <input id="gst" inputmode="decimal" style="width:52px;font:inherit;font-size:16px;text-align:center" oninput="setGst()"></label>
@@ -475,31 +503,105 @@ let ZF=1;
 function fitScreen(){const pg=document.getElementById('page'),w=document.querySelector('.wrap');if(!pg||!w)return;
  pg.style.zoom='';const full=pg.offsetWidth,avail=document.documentElement.clientWidth-20;ZF=Math.min(1,avail/full);pg.style.zoom=ZF<1?ZF:'';}
 window.addEventListener('beforeprint',()=>{document.getElementById('page').style.zoom='';ZF=1});window.addEventListener('afterprint',fitScreen);window.addEventListener('resize',fitScreen);window.addEventListener('load',fitScreen);setTimeout(fitScreen,50);
+
+function paperHex(){return (document.getElementById('pcol')||{}).value==='w'?'#ffffff':'#f3dd8f'}
+function setPaper(v){document.documentElement.style.setProperty('--paper',v==='w'?'#ffffff':'#f3dd8f');try{localStorage.setItem('paperCol',v)}catch(e){}}
+try{const v=localStorage.getItem('paperCol');if(v==='w'||v==='y'){document.getElementById('pcol').value=v;setPaper(v)}}catch(e){}
 let DL=null;
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
-function doPrint(){
- clearSel();
+function fixCanvas(cv){
+ try{
+  const W=cv.width,H=Math.round(W*297/210),ins=Math.round(W*2/210),c=cv.getContext('2d');
+  const dk=(d,i)=>d[i]<90&&d[i+1]<90&&d[i+2]<90;
+  let y0=-1,x0=-1;
+  const sh=Math.min(cv.height,Math.round(H*0.2));
+  const t=c.getImageData(0,0,W,sh).data;
+  for(let y=0;y<sh&&y0<0;y++){let n=0;for(let x=0;x<W;x+=2)if(dk(t,(y*W+x)*4))n++;if(n>W*0.25)y0=y}
+  const sw=Math.min(W,Math.round(W*0.2)),L=c.getImageData(0,0,sw,cv.height).data;
+  for(let x=0;x<sw&&x0<0;x++){let n=0;for(let y=0;y<cv.height;y+=2)if(dk(L,(y*sw+x)*4))n++;if(n>H*0.25)x0=x}
+  const sy=y0<0?0:y0-ins,sx=x0<0?0:x0-ins;
+  if(Math.abs(sy)<=2&&Math.abs(sx)<=2&&cv.height<=H+2)return cv;
+  const o=document.createElement('canvas');o.width=W;o.height=H;
+  const g=o.getContext('2d');g.fillStyle=paperHex();g.fillRect(0,0,W,H);
+  g.drawImage(cv,-sx,-sy);
+  return o;
+ }catch(e){console.error(e);return cv}
+}
+async function svgCap(){
+ const W=794,H=1123;
+ const pg=document.getElementById('page'),cl=pg.cloneNode(true);
+ const src=pg.querySelectorAll('input,textarea,select'),dst=cl.querySelectorAll('input,textarea,select');
+ src.forEach((e,i)=>{const d=dst[i];if(!d)return;
+  if(e.tagName==='TEXTAREA'){d.textContent=e.value}
+  else if(e.tagName==='SELECT'){[...d.options].forEach((o,k)=>{if(k===e.selectedIndex)o.setAttribute('selected','selected');else o.removeAttribute('selected')})}
+  else d.setAttribute('value',e.value)});
+ cl.style.zoom='1';
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/body\.cap\s+/g,'')+'\nth,td{border-width:1px!important}.tot span{border-right-width:1px!important;border-bottom-width:1px!important}.tot input{border-bottom-width:1px!important}.foot,.bottom{border-width:1px!important}.page::after{border-width:1.5px!important}';
+ const ns='http://www.w3.org/1999/xhtml',P=paperHex();
+ const st=document.createElementNS(ns,'style');st.textContent=css;
+ const box=document.createElementNS(ns,'div');
+ box.setAttribute('style','--paper:'+P+';--ink:#000;--text:#111;width:210mm;height:297mm;background:'+P+';position:relative;overflow:hidden;margin:0;padding:0');
+ box.appendChild(st);box.appendChild(cl);
+ const xml=new XMLSerializer().serializeToString(box);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
+ const im=new Image();
+ await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('svg'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ const c=document.createElement('canvas');c.width=W*3;c.height=H*3;
+ const g=c.getContext('2d');g.fillStyle=P;g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+ c.toDataURL('image/jpeg',0.1);
+ return c;
+}
+async function capPage(){
+ clearSel();calc();ddClose();
+ try{return await svgCap()}catch(e){console.warn('svgCap failed',e)}
+ clearSel();calc();ddClose();
+ const sy0=window.scrollY,sx0=window.scrollX;window.scrollTo(0,0);
+ const pg=document.getElementById('page');
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:0;top:0;width:210mm;height:297mm;margin:0;padding:0;z-index:-9999;overflow:hidden;background:'+paperHex();
+ const cl=pg.cloneNode(true);
+ cl.removeAttribute('id');
+ const src=pg.querySelectorAll('input,textarea'),dst=cl.querySelectorAll('input,textarea');
+ src.forEach((e,i)=>{const d=dst[i];if(!d)return;if(e.tagName==='TEXTAREA')d.textContent=e.value;else d.setAttribute('value',e.value);d.value=e.value;d.style.zoom=''});
+ cl.style.zoom='1';
+ host.appendChild(cl);
+ document.body.classList.add('cap');
+ document.body.appendChild(host);
+ try{
+  await new Promise(r=>setTimeout(r,120));
+  return fixCanvas(await html2canvas(cl,{scale:2,backgroundColor:paperHex(),scrollX:0,scrollY:0,x:0,y:0,windowWidth:1200,windowHeight:1400}));
+ }finally{host.remove();document.body.classList.remove('cap');fitScreen();window.scrollTo(sx0,sy0)}
+}
+window.addEventListener('afterprint',()=>document.documentElement.classList.remove('imgprint'));
+async function doPrint(){
+ const m=document.getElementById('msg'),say=t=>{m.textContent=t;if(t)setTimeout(()=>{if(m.textContent===t)m.textContent=''},9000)};
+ if(typeof html2canvas==='function'){
+  try{
+   say('प्रिंट तैयार हो रहा है...');
+   const cv=await capPage(),img=document.getElementById('pimg');
+   img.src=cv.toDataURL('image/jpeg',0.95);
+   if(img.decode)await img.decode().catch(()=>{});
+   document.documentElement.classList.add('imgprint');
+   say('');
+   window.print();
+   return;
+  }catch(e){console.error(e);document.documentElement.classList.remove('imgprint');say('प्रिंट नहीं बन पाया: '+(e&&e.message||e))}
+ }
  try{window.print()}catch(e){}
- const m=document.getElementById('msg');
- m.textContent='अगर प्रिंट न खुले तो पेज के ऊपर के मेनू में Export → PDF दबाएँ, वहाँ से A4 प्रिंट खुलेगा।';
- setTimeout(()=>m.textContent='',9000);
+ say('अगर प्रिंट न खुले तो पेज के ऊपर के मेनू में Export → PDF दबाएँ, वहाँ से A4 प्रिंट खुलेगा।');
 }
 async function makePdf(forPrint){
  const b=document.getElementById('pdfb'),old=b.textContent;
- if(!DL){alert&&0;b.textContent='PDF यहाँ उपलब्ध नहीं';setTimeout(()=>b.textContent=old,2500);return}
+ if(!DL){const m=document.getElementById('msg');m.textContent='PDF डाउनलोड यहाँ उपलब्ध नहीं — 🖨 प्रिंट दबाकर Save as PDF चुनें';setTimeout(()=>m.textContent='',7000);return}
  b.disabled=true;b.textContent='बन रहा है...';
  try{
-  clearSel();calc();ddClose();
-  const pg=document.getElementById('page');pg.style.zoom='';ZF=1;
-  const cv=await html2canvas(pg,{scale:2,backgroundColor:'#f3dd8f',scrollX:0,scrollY:-window.scrollY});
+  const cv=await capPage();
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
-  doc.setFillColor(243,221,143);doc.rect(0,0,210,297,'F');
-  const mg=2,mw=210-2*mg,mh=297-2*mg;let w=mw,h=cv.height*mw/cv.width;
-  if(h>mh){h=mh;w=cv.width*mh/cv.height}
-  doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,(297-h)/2,w,h);
+  {const w=paperHex()==='#ffffff';doc.setFillColor(w?255:243,w?255:221,w?255:143)}doc.rect(0,0,210,297,'F');
+  doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297);
   await DL.save({filename:pdfName(),data:doc.output('blob')});
   if(forPrint){const m=document.getElementById('msg');m.textContent='A4 PDF तैयार है। उसे खोलकर प्रिंट (Print) करें।';setTimeout(()=>m.textContent='',8000)}
- }catch(e){console.error(e)}
+ }catch(e){console.error(e);const m=document.getElementById('msg');m.textContent='PDF नहीं बन पाया: '+(e&&(e.message||e.code)||e);setTimeout(()=>m.textContent='',9000)}
  fitScreen();
  b.disabled=false;b.textContent=old;
 }
