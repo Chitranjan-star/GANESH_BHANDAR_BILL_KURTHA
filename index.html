@@ -128,8 +128,8 @@ body.cap .sig{margin-top:10px}
 <div class="bar">
  <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>💰 कुल राशि (Rs)</b><input id="tgt" inputmode="decimal" autocomplete="off" placeholder="जैसे 33000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgtTyped()" onkeydown="if(event.key==='Enter'){tgtApply();this.blur()}"><button onclick="tgtApply()">लागू करें</button></div>
  <div style="flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>🧾 GST से पहले कुल (Rs)</b><input id="tgp" inputmode="decimal" autocomplete="off" placeholder="जैसे 28000" style="width:120px;font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px" onfocus="tgtSnap()" oninput="tgpTyped()" onkeydown="if(event.key===\'Enter\'){tgpApply();this.blur()}"><button onclick="tgpApply()">लागू करें</button></div>
- <label style="align-self:center;color:var(--text);font-size:14px"><input type="checkbox" id="eq" checked onchange="setEq()"> आखिरी Amount = Amount (बिना GST)</label>
- <div style="flex:1 0 100%;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>➕ झटपट जोड़ें</b><input id="qn" list="prods" autocomplete="off" placeholder="सामान" oninput="qaName()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:130px"><input id="qq" inputmode="decimal" autocomplete="off" placeholder="Qty" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:60px"><input id="qr" inputmode="decimal" autocomplete="off" placeholder="Rate" oninput="qaCalc('r')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:80px"><input id="qg" inputmode="decimal" autocomplete="off" placeholder="GST %" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:64px"><input id="qw" inputmode="decimal" autocomplete="off" placeholder="GST सहित राशि" oninput="qaCalc('a')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><input id="qb" readonly placeholder="बिना GST राशि" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><button onclick="qaAdd()">बिल में जोड़ें</button></div>
+ <label style="align-self:center;color:var(--text);font-size:14px"><input type="checkbox" id="eq" onchange="setEq()"> आखिरी Amount = Amount (बिना GST)</label>
+ <div style="flex:1 0 100%;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)"><b>➕ झटपट जोड़ें</b><input id="qn" list="prods" autocomplete="off" placeholder="सामान" oninput="qaName()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:130px"><input id="qq" inputmode="decimal" autocomplete="off" placeholder="Qty" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:60px"><input id="qr" inputmode="decimal" autocomplete="off" placeholder="Rate" oninput="qaCalc('r')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:80px"><input id="qg" inputmode="decimal" autocomplete="off" placeholder="GST %" oninput="qaCalc()" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:64px"><input id="qw" inputmode="decimal" autocomplete="off" placeholder="GST सहित राशि" oninput="qaCalc('a')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><input id="qb" inputmode="decimal" autocomplete="off" placeholder="बिना GST राशि" oninput="qaCalc('b')" onfocus="this.select()" style="font:inherit;font-size:16px;text-align:center;padding:4px;border:1.5px solid #555;border-radius:6px;width:120px"><button onclick="qaAdd()">बिल में जोड़ें</button></div>
  <button onclick="newInvoice()">+ नया बिल</button>
  <button onclick="openSp()">📂 सेव बिल</button>
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
@@ -170,7 +170,7 @@ body.cap .sig{margin-top:10px}
    <th>Amount</th>
   </tr></thead>
   <tbody id="tb"></tbody>
-  <tfoot><tr><td colspan="5" style="height:24px"></td><td></td><td></td><td></td></tr><tr><td colspan="5" rowspan="5" class="bank"><div class="h">Bank Detials</div><div>Bank :- S.B.I Bank Limited Kurtha (Arwal)</div><div>A/c No.- 32417274100</div><div>IFSC CODE- SBIN0014319</div><div>PAY ID- <span>2302510CR</span></div></td><td colspan="2" class="lb">Total</td><td><input class="ti" id="t1" readonly></td></tr>
+  <tfoot><tr><td colspan="4" class="lb" style="font-size:16px">TOTAL</td><td><input class="ti" id="f1" readonly></td><td><input class="ti" id="f2" readonly></td><td><input class="ti" id="f3" readonly></td><td><input class="ti" id="f4" readonly></td></tr><tr><td colspan="5" rowspan="5" class="bank"><div class="h">Bank Detials</div><div>Bank :- S.B.I Bank Limited Kurtha (Arwal)</div><div>A/c No.- 32417274100</div><div>IFSC CODE- SBIN0014319</div><div>PAY ID- <span>2302510CR</span></div></td><td colspan="2" class="lb">Total Amount Before Tax</td><td><input class="ti" id="t1" readonly></td></tr>
 <tr><td colspan="2" class="lb">CGST@<input class="pc" id="cr" oninput="calc()">%</td><td><input class="ti" id="t2" readonly></td></tr>
 <tr><td colspan="2" class="lb">SGST@<input class="pc" id="sr" oninput="calc()">%</td><td><input class="ti" id="t3" readonly></td></tr>
 <tr><td colspan="2" class="lb">Total Tax Amount</td><td><input class="ti" id="t4" readonly></td></tr>
@@ -256,18 +256,16 @@ const f=x=>Math.round((x+Number.EPSILON)*100)/100;
 const rs=v=>'Rs:-'+f(v).toFixed(2);
 const pf=v=>parseFloat(v)||0;
 function split(v){const r=Math.floor(Math.abs(v)),p=Math.round((Math.abs(v)-r)*100);return [r,String(p).padStart(2,'0')]}
-function setGst(){const g=pf(document.getElementById('gst').value);const h=g?String(g/2):'';document.getElementById('cr').value=h;document.getElementById('sr').value=h;calc()}
+function setGst(){calc()}
 function amEdit(el){
+ calc();
  const i=el.closest('tr').querySelectorAll('input');
  const T=pf(el.value.replace(/[^0-9.]/g,''));
  if(!(T>0)){return}
  let q=parseFloat(i[1].value);if(!(q>0))q=1;
- const base=T/q;let best=null,bd=1e9;
- for(const d of [0,1,2]){const st=Math.pow(10,-d),r0=Math.round(base/st);
-  for(let k=-3;k<=3;k++){const rr=+((r0+k)*st).toFixed(d);if(rr<=0)continue;const dv=Math.abs(f(q*rr)-T);if(dv<bd-1e-9){bd=dv;best=rr}}
-  if(bd<0.005)break}
- if(best===null)best=+base.toFixed(2);
- i[2].value='Rs:-'+rateStr(best);
+ const pct=pf(i[5].value)+pf(i[7].value);
+ const pre=f(T/(1+pct/100));
+ i[2].value='Rs:-'+rateStr(bestRate(q,pre));
  calc();
 }
 function totEdit(el){
@@ -446,10 +444,10 @@ function fitAll(){
  let z=14;set(z);
  while(z>10&&ins.some(e=>e.scrollWidth>e.clientWidth)){z--;set(z)}
 }
-let EQ=true;try{if(localStorage.getItem('eqamt')==='0'){EQ=false;document.getElementById('eq').checked=false}}catch(e){}
+let EQ=false;try{if(localStorage.getItem('eqamt')==='1'){EQ=true;document.getElementById('eq').checked=true}}catch(e){}
 function setEq(){EQ=document.getElementById('eq').checked;try{localStorage.setItem('eqamt',EQ?'1':'0')}catch(e){}calc()}
 function calc(){
- const dc=pf(document.getElementById('cr').value),ds=pf(document.getElementById('sr').value);
+ const dc=pf(document.getElementById('gst').value)/2,ds=dc;
  let sum=0,cg=0,sg=0,rsum=0;
  [...tb.rows].forEach(tr=>{
   const i=tr.querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase(),m=MAP[key];
@@ -469,7 +467,10 @@ function calc(){
   sum+=a;cg+=c;sg+=s;rsum+=lv;
  });
  const w=(id,v)=>document.getElementById(id).value=v?rs(v):'';
- w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?cg:k===1?sg:cg+sg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=rsum?rs(f(rsum)):''
+ const fcv=document.getElementById('cr').value.trim(),fsv=document.getElementById('sr').value.trim(),fm=fcv!==''||fsv!=='';
+ const tcg=fm?f(sum*pf(fcv)/100):cg,tsg=fm?f(sum*pf(fsv)/100):sg,t5v=fm?Math.round(sum+tcg+tsg):rsum;
+ w('t1',sum);w('t2',tcg);w('t3',tsg);w('t4',f(tcg+tsg));if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?tcg:k===1?tsg:tcg+tsg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=t5v?rs(f(t5v)):''
+ {const g=(id,v,nil)=>document.getElementById(id).value=v?rs(v):(nil&&sum>0?'NIL':'');g('f1',sum);g('f2',cg,1);g('f3',sg,1);g('f4',f(rsum))}
  fitAll();
 }
 function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
@@ -565,7 +566,7 @@ function qaItemPct(name){
  const key=String(name||'').trim().toLowerCase(),m=MAP[key];
  if(m)return pf(m.c)+pf(m.s);
  if(PR[key]!==undefined)return PR[key];
- const d=pf($('cr').value)+pf($('sr').value);
+ const d=pf($('gst').value);
  return d>0?d:null;
 }
 function qaPct(){const g=$('qg').value.trim();if(g!=='')return pf(g);const x=qaItemPct($('qn').value);return x===null?0:x}
@@ -584,16 +585,17 @@ function bestRate(q,T){
 function qaVals(){
  let q=pf($('qq').value);if(!(q>0))q=1;
  const pct=qaPct();let rate=0,pre=0,wg=0;
- if(QS==='a'){wg=pf($('qw').value);pre=f(wg/(1+pct/100));rate=pre>0?bestRate(q,pre):0;pre=f(q*rate)}
+ if(QS==='b'){pre=f(pf($('qb').value));rate=pre>0?bestRate(q,pre):0;pre=f(q*rate);wg=f(pre+f(pre*pct/200)*2)}
+ else if(QS==='a'){wg=pf($('qw').value);pre=f(wg/(1+pct/100));rate=pre>0?bestRate(q,pre):0;pre=f(q*rate)}
  else{rate=pf($('qr').value);pre=f(q*rate);wg=f(pre+f(pre*pct/200)*2)}
  return {q,rate,pre,wg};
 }
 function qaCalc(src){
  if(src)QS=src;
  const v=qaVals();
- if(QS==='a'){$('qr').value=v.rate?rateStr(v.rate):''}
- else{$('qw').value=v.pre?String(v.wg):''}
- $('qb').value=v.pre?rs(v.pre):'';
+ if(QS==='b'){$('qr').value=v.rate?rateStr(v.rate):'';$('qw').value=v.pre?String(v.wg):''}
+ else if(QS==='a'){$('qr').value=v.rate?rateStr(v.rate):'';$('qb').value=v.pre?String(v.pre):''}
+ else{$('qw').value=v.pre?String(v.wg):'';$('qb').value=v.pre?String(v.pre):''}
 }
 function qaAdd(){
  const m=$('msg'),say=t=>{m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},5000)};
@@ -705,14 +707,13 @@ async function doPrint(){
 }
 async function makePdf(forPrint){
  const b=document.getElementById('pdfb'),old=b.textContent;
- if(!DL){const m=document.getElementById('msg');m.textContent='PDF डाउनलोड यहाँ उपलब्ध नहीं — 🖨 प्रिंट दबाकर Save as PDF चुनें';setTimeout(()=>m.textContent='',7000);return}
  b.disabled=true;b.textContent='बन रहा है...';
  try{
   const cv=await capPage();
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   {const w=paperHex()==='#ffffff';doc.setFillColor(w?255:243,w?255:221,w?255:143)}doc.rect(0,0,210,297,'F');
   doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297);
-  await DL.save({filename:pdfName(),data:doc.output('blob')});
+  if(DL)await DL.save({filename:pdfName(),data:doc.output('blob')});else{const u=URL.createObjectURL(doc.output('blob')),a=document.createElement('a');a.href=u;a.download=pdfName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   if(forPrint){const m=document.getElementById('msg');m.textContent='A4 PDF तैयार है। उसे खोलकर प्रिंट (Print) करें।';setTimeout(()=>m.textContent='',8000)}
  }catch(e){console.error(e);const m=document.getElementById('msg');m.textContent='PDF नहीं बन पाया: '+(e&&(e.message||e.code)||e);setTimeout(()=>m.textContent='',9000)}
  fitScreen();
