@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M/S Ganesh Bhandar – Bill of Supply</title>
+<style>
+:root{--ink:#000;--paper:#f3dd8f;--bar:#fff;--text:#111;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#222;--text:#eee}}
+*{box-sizing:border-box}
+body{margin:0;background:#888;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;color:var(--text)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);padding:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bar button{font:inherit;font-size:16px;padding:6px 14px;border:1px solid #555;border-radius:6px;background:#0b3a4a;color:#fff}
+.wrap{overflow-x:auto;padding:10px}
+.page{width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);border:2px solid var(--ink);padding:8mm;position:relative;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;color:#000;font-size:15px;line-height:1.25}
+.page *{color:#000}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.top i{font-weight:700}
+.mid{text-align:center;margin-top:-2px}
+.bos{text-decoration:underline;font-weight:700;font-size:16px}
+h1{white-space:nowrap;overflow:hidden;margin:2px 0;font-size:62px;letter-spacing:2px;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;font-weight:700;line-height:1}
+.addr{font-weight:700;font-size:18px}
+.row{display:flex;gap:10px;align-items:flex-end;margin-top:4px}
+.row b{white-space:nowrap}
+.row input{flex:1;border:0;border-bottom:1.5px dotted #000;background:transparent;font:inherit;font-size:16px;min-width:0;outline:0}
+table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}
+th,td{border:1.5px solid var(--ink);padding:0;vertical-align:top}
+th{font-size:14px;padding:2px;text-align:center}
+th small{display:flex;justify-content:space-around;font-weight:400;font-size:11px}
+td input{width:100%;border:0;background:transparent;font:inherit;font-size:15px;padding:2px 3px;height:30px;line-height:normal;outline:0;display:block}
+td textarea{width:100%;border:0;background:transparent;font:inherit;font-size:15px;line-height:1.3;padding:3px;height:26px;min-height:26px;resize:none;overflow:hidden;outline:0;display:block;text-align:center}
+td input.r{text-align:center}
+td input{text-align:center}
+tbody td{border-top:0;border-bottom:0}
+.split{display:flex}
+.split input{width:68%;padding:2px 1px}
+.split input:last-child{width:32%}
+.sp2 input{width:34%}
+.sp2 input:last-child{width:66%}
+.foot{display:flex;border:1.5px solid var(--ink);border-top:0}
+.bank{flex:0 0 61%;padding:3px 6px;font-weight:700;font-size:16px;border-right:1.5px solid var(--ink)}
+.bank .h{text-decoration:underline}
+.tot{flex:0 0 39%;display:grid;grid-template-columns:66.667% 1fr}
+.tot div{display:contents}
+.tot span{display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 4px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);font-weight:700;font-size:13px;min-height:24px}
+.tot input{border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:inherit;font-weight:700;text-align:right;min-height:24px;padding:0 4px;min-width:0;width:100%;outline:0}
+.tot div:last-child span,.tot div:last-child input{border-bottom:0}
+.tot span input{width:50px;display:inline;border-bottom:1px dotted #000;text-align:center;min-height:18px;padding:0}
+.bottom{display:flex;justify-content:space-between;align-items:flex-start;border:1.5px solid var(--ink);border-top:0;margin-top:-1px;padding:4px 6px;font-size:15px}
+.for{font-weight:800;font-style:italic;font-size:17px;text-align:right}
+.sig{display:flex;justify-content:space-between;margin-top:14px;padding:0 20px;font-weight:700;font-size:16px}
+.sig i{font-weight:700}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:none}.bar{display:none}.wrap{padding:0;overflow:visible}
+ .page{margin:0;border:2px solid var(--ink);zoom:.9;width:calc(210mm/.9);height:calc(297mm/.9);min-height:0}
+ input{-webkit-print-color-adjust:exact}
+}
+.bank{padding:3px 6px;font-weight:700;font-size:16px;vertical-align:top}
+.bank .h{text-decoration:underline}
+.lb{text-align:center;vertical-align:middle;font-weight:700;font-size:13px;height:24px;padding:0 2px;white-space:nowrap}
+.ti{width:100%;border:0;background:transparent;font:inherit;font-weight:700;text-align:center;height:24px;padding:0 4px;outline:0;display:block}
+.pc{display:inline-block;vertical-align:middle;margin:0 2px;width:50px;border:0;border-bottom:1px dotted #000;background:transparent;font:inherit;text-align:center;height:18px;padding:0;outline:0}
+.page #inv{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:21px;letter-spacing:3px;color:#000;max-width:55mm;padding-left:6px}
+#dd{position:absolute;z-index:50;display:none;max-height:260px;overflow-y:auto;background:#fffbe6;border:2px solid #000;box-shadow:0 4px 12px rgba(0,0,0,.35);-webkit-overflow-scrolling:touch}
+#dd .ddi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #bbb;font-size:16px;line-height:1.25;cursor:pointer}
+#dd .ddi b{white-space:nowrap;font-size:13px}
+@media print{#dd{display:none!important}}
+#dd{max-height:320px}
+#ddh{position:sticky;top:0;z-index:1;background:#fffbe6;padding:6px;border-bottom:2px solid #000}
+#dd #dds{display:block;width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1.5px solid #000;background:#fff;margin-bottom:6px;outline:0}
+#dd #ddadd,#dd #ddsv{font:inherit;font-size:16px;font-weight:700;padding:8px;background:#000;color:#fff;border:0;border-radius:4px}
+#dd #ddadd{display:block;width:100%}
+#ddf{display:none;gap:6px;margin-top:6px}
+#dd #ddn{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px;border:1.5px solid #000;background:#fff;outline:0}
+#dd #ddr{width:68px;font:inherit;font-size:16px;padding:6px;border:1.5px solid #000;background:#fff;outline:0}
+#sp{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55)}
+.spb{position:absolute;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:8px;background:var(--bar);color:var(--text);border-radius:10px;display:flex;flex-direction:column;padding:10px;max-width:640px;margin:0 auto}
+.sph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}
+.sph button,.spi button{font:inherit;font-size:15px;padding:6px 12px;border:1px solid #555;border-radius:6px;background:#0b3a4a;color:#fff}
+#sps{font:inherit;font-size:16px;padding:8px;border:1.5px solid #555;border-radius:6px;margin-bottom:8px;background:#fff;color:#000}
+#spl{flex:1;overflow-y:auto}
+.spi{display:flex;gap:8px;align-items:center;padding:10px 6px;border-bottom:1px solid #888}
+.spi .in{flex:1;min-width:0;cursor:pointer}
+.spi .in b{display:block;font-size:17px}
+.spi .in small{font-size:13px;opacity:.8}
+.spi.cur{background:rgba(11,58,74,.18)}
+.spi .del{background:#8b1a1a}
+@media print{#sp{display:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+ <button onclick="newInvoice()">+ नया बिल</button>
+ <button onclick="openSp()">📂 सेव बिल</button>
+ <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
+ <button onclick="addRow()">+ पंक्ति जोड़ें</button>
+ <button onclick="calc()">गणना</button>
+ <button id="pdfb" onclick="makePdf()">PDF / प्रिंट (A4)</button>
+ <button onclick="doPrint()">🖨 प्रिंट</button>
+ <span id="msg" style="align-self:center;color:var(--text);font-size:14px;max-width:90%;text-align:center"></span>
+ <label style="align-self:center;color:var(--text)">अन्य वस्तु GST % <input id="gst" inputmode="decimal" style="width:52px;font:inherit;font-size:16px;text-align:center" oninput="setGst()"></label>
+</div>
+<div class="wrap">
+<div class="page" id="page">
+ <div class="top">
+  <div><i>Prop- Bhola Prasad</i><br>PAN :-BAXPP7735B<br>Registration No:-10221391006</div>
+  <div style="align-self:flex-end"><span class="bos">Bill of Supply</span></div>
+  <div style="text-align:right">Email Id:- GANESHBHANDAR11<br>Mob:-9939472148<br>6205628134</div>
+ </div>
+ <div class="mid">
+  <h1 id="ttl">M/S GANESH BHANDAR</h1>
+  <div class="addr">Kurtha, Arwal-804421</div>
+  <div class="addr" style="text-decoration:underline">GSTIN:-10BAXPP7735BIZL</div>
+ </div>
+ <div class="row"><b>Invoice No.</b><input id="inv"><b style="margin-left:auto">Date</b><input id="dt" style="flex:0 0 55mm" type="text" placeholder=".........................."></div>
+ <div class="row"><b>Name:-</b><input id="nm"></div>
+ <div class="row"><b>Address:-</b><input id="ad"></div>
+
+ <table>
+  <colgroup><col style="width:7%"><col style="width:22%"><col style="width:8%"><col style="width:8%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:18%"></colgroup>
+  <thead><tr>
+   <th style="white-space:nowrap;font-size:12.5px;padding:2px 0;vertical-align:middle">Sl.No.</th><th>Name fo Produt</th><th>Qty.</th><th>Rate</th>
+   <th>Amount<small><span>Rs.</span><span>P.</span></small></th>
+   <th>CGST<small><span>Rate</span><span>Amount</span></small></th>
+   <th>SGST<small><span>Rate</span><span>Amount</span></small></th>
+   <th>Amount<small><span>Rs.</span><span>P.</span></small></th>
+  </tr></thead>
+  <tbody id="tb"></tbody>
+  <tfoot><tr><td colspan="5" style="height:24px"></td><td></td><td></td><td></td></tr><tr><td colspan="5" rowspan="5" class="bank"><div class="h">Bank Detials</div><div>Bank :- S.B.I Bank Limited Kurtha (Arwal)</div><div>A/c No.- 32417274100</div><div>IFSC CODE- SBIN0014319</div><div>PAY ID- <span>2302510CR</span></div></td><td colspan="2" class="lb">Total</td><td><input class="ti" id="t1" readonly></td></tr>
+<tr><td colspan="2" class="lb">CGST@<input class="pc" id="cr" oninput="calc()">%</td><td><input class="ti" id="t2" readonly></td></tr>
+<tr><td colspan="2" class="lb">SGST@<input class="pc" id="sr" oninput="calc()">%</td><td><input class="ti" id="t3" readonly></td></tr>
+<tr><td colspan="2" class="lb">Total Tax Amount</td><td><input class="ti" id="t4" readonly></td></tr>
+<tr><td colspan="2" class="lb">Total Amount after Tax</td><td><input class="ti" id="t5" readonly></td></tr>
+</tfoot>
+ </table>
+
+ <div class="bottom">
+  <div style="padding-top:18px">Subject to Jehanabad (Bihar) Jurisdiction Only</div>
+  <div class="for">For- M/S GANESH BHANDAR</div>
+ </div>
+ <div class="sig"><span>H.M Signatrue</span><i>Secretary Signature</i><i>Authorised Signature</i></div>
+</div>
+</div>
+
+<div id="sp"><div class="spb"><div class="sph"><b>सेव किए हुए बिल</b><button onclick="closeSp()">✕ बंद</button></div><input id="sps" placeholder="🔍 नाम / बिल नंबर से खोजें" autocomplete="off" oninput="renderSp()"><div id="spl"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const PL=[["कॉपी / नोटबुक",0],["अभ्यास पुस्तिका (एक्सरसाइज बुक)",0],["ग्राफ बुक",0],["प्रयोगशाला कॉपी",0],["पाठ्यपुस्तक / किताब",0],["पेंसिल",0],["रबर (इरेज़र)",0],["शार्पनर",0],["क्रेयॉन / रंगीन पेंसिल",0],["चॉक (खड़िया)",0],["स्लेट",0],["नक्शा (मैप)",0],["चार्ट",0],["ग्लोब",0],["ज्यामिति बॉक्स",5],["कलर बॉक्स",5],["पेन",18],["स्केच पेन",18],["मार्कर पेन",18],["स्याही (इंक)",18],["स्केल / पटरी",18],["A4 कागज़ (प्रिंटिंग पेपर)",18],["चार्ट पेपर",18],["रजिस्टर",5],["फाइल / फोल्डर (कागज़)",5],["स्टैपलर / पिन",18],["गोंद / टेप",18],["स्टांप पैड / मोहर",18],["कैलकुलेटर",18],["कंप्यूटर / लैपटॉप",18],["प्रिंटर",18],["प्रिंटर कार्ट्रिज / टोनर",18],["प्रोजेक्टर / टीवी",18],["इन्वर्टर / बैटरी",18],["पंखा",18],["बल्ब / ट्यूबलाइट (LED)",18],["कुर्सी",18],["मेज़ / टेबल",18],["डेस्क-बेंच",18],["आलमारी (स्टील)",18],["ब्लैकबोर्ड / ग्रीनबोर्ड / व्हाइटबोर्ड",18],["दरी / चटाई",5],["झाड़ू (प्लास्टिक)",18],["झाड़ू (घास / सींक)",0],["फिनाइल / हैंडवाश",18],["साबुन",5],["बाल्टी / मग (प्लास्टिक)",18],["डस्टबिन",18],["सीमेंट",18],["बालू",5],["गिट्टी",5],["ईंट",5],["सरिया (TMT)",18],["पेंट / रंग-रोगन",18],["डिस्टेंपर",18],["पुट्टी / प्राइमर",18],["ब्रश / रोलर",18],["टाइल्स",18],["पाइप (PVC)",18],["नल / टोंटी",18],["बिजली तार / वायर",18],["स्विच / बोर्ड",18],["ताला",18],["कील / स्क्रू / हार्डवेयर",18],["मरम्मत कार्य (सेवा)",18],["खेल सामग्री",5],["स्कूल ड्रेस (कपड़ा)",5],["जूता",5],["स्कूल बैग",18],["चावल",0],["गेहूँ / आटा",0],["दाल",0],["सब्जी",0],["नमक",0],["खाद्य तेल",5],["मसाला (पैक्ड)",5],["बर्तन (स्टील)",5],["गैस सिलेंडर (LPG)",5],["फोटोकॉपी / प्रिंटिंग (सेवा)",18],["फ्लेक्स / बैनर",18]];
+const PR={};const dl=document.createElement('datalist');dl.id='prods';
+PL.forEach(([n,r])=>{PR[n.toLowerCase()]=r;const o=document.createElement('option');o.value=n;o.label='GST '+r+'%';dl.appendChild(o)});document.body.appendChild(dl);
+try{JSON.parse(localStorage.getItem('customprods')||'[]').forEach(([n,r])=>{if(!(n.toLowerCase() in PR)){PL.push([n,r]);PR[n.toLowerCase()]=r}})}catch(e){}
+const dd=document.createElement('div');dd.id='dd';
+dd.innerHTML='<div id="ddh"><input id="dds" placeholder="\ud83d\udd0d खोजें..." autocomplete="off"><button type="button" id="ddadd">+ नया जोड़ें</button><div id="ddf"><input id="ddn" placeholder="सामान का नाम" autocomplete="off"><input id="ddr" placeholder="GST %" inputmode="decimal" autocomplete="off"><button type="button" id="ddsv">सेव</button></div></div><div id="ddl"></div>';
+document.getElementById('page').appendChild(dd);
+const dds=dd.querySelector('#dds'),ddl=dd.querySelector('#ddl'),ddf=dd.querySelector('#ddf'),ddn=dd.querySelector('#ddn'),ddr=dd.querySelector('#ddr');
+let ddIn=null;
+function ddClose(){dd.style.display='none';ddIn=null;ddf.style.display='none'}
+function ddList(){
+ const q=dds.value.trim().toLowerCase();ddl.innerHTML='';
+ PL.filter(([n])=>!q||n.toLowerCase().includes(q)).forEach(([n,r])=>{
+  const d=document.createElement('div');d.className='ddi';
+  const a=document.createElement('span');a.textContent=n;
+  const b=document.createElement('b');b.textContent='GST '+r+'%';
+  d.append(a,b);
+  d.onclick=()=>{if(!ddIn)return;ddIn.value=n;ddClose();calc()};
+  ddl.appendChild(d);
+ });
+ if(!ddl.children.length){const e=document.createElement('div');e.className='ddi';e.textContent='कोई नाम नहीं मिला — "+ नया जोड़ें" दबाएँ';ddl.appendChild(e)}
+}
+function ddOpen(inp,typed){
+ if(ddIn!==inp){dds.value='';ddf.style.display='none'}
+ ddIn=inp;
+ if(typed)dds.value=inp.value;
+ ddList();
+ const pr=document.getElementById('page').getBoundingClientRect(),ir=inp.getBoundingClientRect();
+ dd.style.left=Math.max(0,ir.left-pr.left)+'px';
+ dd.style.top=(ir.bottom-pr.top+1)+'px';
+ dd.style.width=Math.max(ir.width,290)+'px';
+ dd.style.display='block';
+}
+dds.oninput=ddList;
+dd.querySelector('#ddadd').onclick=()=>{ddf.style.display=ddf.style.display==='flex'?'none':'flex';if(ddf.style.display==='flex'){ddn.value=dds.value;ddn.focus()}};
+dd.querySelector('#ddsv').onclick=()=>{
+ const n=ddn.value.trim(),r=parseFloat(ddr.value);
+ if(!n){ddn.focus();return}
+ if(isNaN(r)||r<0){ddr.focus();return}
+ const k=n.toLowerCase(),ex=PL.find(x=>x[0].toLowerCase()===k);
+ if(ex)ex[1]=r;else PL.push([n,r]);
+ PR[k]=r;
+ let c=[];try{c=JSON.parse(localStorage.getItem('customprods')||'[]')}catch(e){}
+ c=c.filter(x=>x[0].toLowerCase()!==k);c.push([n,r]);
+ try{localStorage.setItem('customprods',JSON.stringify(c))}catch(e){}
+ const inp=ddIn;ddn.value='';ddr.value='';
+ if(inp)inp.value=n;
+ ddClose();calc();
+};
+document.addEventListener('pointerdown',e=>{if(!ddIn)return;if(dd.contains(e.target)||e.target===ddIn)return;ddClose()});
+let MAP={};try{MAP=JSON.parse(localStorage.getItem('gstmap')||'{}')}catch(e){}
+function saveMap(){try{localStorage.setItem('gstmap',JSON.stringify(MAP))}catch(e){}}
+const tb=document.getElementById('tb');
+const cell='<td><div class="split"><input class="r" readonly><input class="r" readonly></div></td>';
+const rcell='<td><div class="split sp2"><input class="r" inputmode="decimal" oninput="rateEdit(this)"><input class="r" readonly></div></td>';
+function addRow(){
+ const n=tb.rows.length+1,tr=tb.insertRow();
+ tr.innerHTML='<td style="text-align:center;vertical-align:middle">'+n+'</td><td><input autocomplete="off" onfocus="ddOpen(this)" onclick="ddOpen(this)" oninput="calc();ddOpen(this,true)"></td><td><input class="r" oninput="calc()" inputmode="decimal"></td><td><input class="r" oninput="calc()" inputmode="decimal"></td>'+cell+rcell+rcell+cell;
+}
+for(let i=0;i<22;i++)addRow();
+const f=x=>(Math.round(x*100)/100);
+const pf=v=>parseFloat(v)||0;
+function split(v){const r=Math.floor(Math.abs(v)),p=Math.round((Math.abs(v)-r)*100);return [r,String(p).padStart(2,'0')]}
+function setGst(){const g=pf(document.getElementById('gst').value);const h=g?String(g/2):'';document.getElementById('cr').value=h;document.getElementById('sr').value=h;calc()}
+function rateEdit(el){
+ const i=el.closest('tr').querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase();
+ const isC=el===i[5],other=isC?i[7]:i[5];
+ if(el.value.trim()===''){el.dataset.m='';other.dataset.m='';other.value='';if(key){delete MAP[key];saveMap()}}
+ else{el.dataset.m='1';other.dataset.m='1';other.value=el.value;if(key){MAP[key]={c:i[5].value,s:i[7].value};saveMap()}}
+ calc();
+}
+function grow(t){t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}
+function fitAll(){tb.querySelectorAll('input').forEach(e=>{let z=15;e.style.fontSize=z+'px';while(e.scrollWidth>e.clientWidth&&z>8){z--;e.style.fontSize=z+'px'}})}
+function calc(){
+ const dc=pf(document.getElementById('cr').value),ds=pf(document.getElementById('sr').value);
+ let sum=0,cg=0,sg=0;
+ [...tb.rows].forEach(tr=>{
+  const i=tr.querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase(),m=MAP[key];
+  let cr,sr;
+  const pr=PR[key];
+  if(i[5].dataset.m==='1'){cr=pf(i[5].value);sr=pf(i[7].value)}
+  else if(m){cr=pf(m.c);sr=pf(m.s);i[5].value=cr||'';i[7].value=sr||''}
+  else if(pr!==undefined){cr=sr=pr/2;i[5].value=String(cr);i[7].value=String(sr)}
+  else{cr=dc;sr=ds;i[5].value=cr||'';i[7].value=sr||''}
+  const q=parseFloat(i[1].value),r=parseFloat(i[2].value);
+  if(isNaN(q)||isNaN(r)){[3,4,6,8,9,10].forEach(k=>i[k].value='');return}
+  const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100),t=f(a+c+s);
+  const [a1,a2]=split(a),[t1,t2]=split(t);
+  i[3].value=a1;i[4].value=a2;
+  i[6].value=c?c.toFixed(2):'';i[8].value=s?s.toFixed(2):'';
+  i[9].value=t1;i[10].value=t2;
+  sum+=a;cg+=c;sg+=s;
+ });
+ const w=(id,v)=>document.getElementById(id).value=v?f(v).toFixed(2):'';
+ w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);w('t5',sum+cg+sg);
+ fitAll();
+}
+function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
+fit();window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function doPrint(){
+ try{window.print()}catch(e){}
+ const m=document.getElementById('msg');
+ m.textContent='अगर प्रिंट न खुले तो पेज के ऊपर के मेनू में Export → PDF दबाएँ, वहाँ से A4 प्रिंट खुलेगा।';
+ setTimeout(()=>m.textContent='',9000);
+}
+async function makePdf(forPrint){
+ const b=document.getElementById('pdfb'),old=b.textContent;
+ if(!DL){alert&&0;b.textContent='PDF यहाँ उपलब्ध नहीं';setTimeout(()=>b.textContent=old,2500);return}
+ b.disabled=true;b.textContent='बन रहा है...';
+ try{
+  calc();ddClose();
+  const pg=document.getElementById('page');
+  const cv=await html2canvas(pg,{scale:2,backgroundColor:'#f3dd8f',scrollX:0,scrollY:-window.scrollY});
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  doc.setFillColor(243,221,143);doc.rect(0,0,210,297,'F');
+  const mg=4,mw=210-2*mg,mh=297-2*mg;let w=mw,h=cv.height*mw/cv.width;
+  if(h>mh){h=mh;w=cv.width*mh/cv.height}
+  doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,(297-h)/2,w,h);
+  await DL.save({filename:pdfName(),data:doc.output('blob')});
+  if(forPrint){const m=document.getElementById('msg');m.textContent='A4 PDF तैयार है। उसे खोलकर प्रिंट (Print) करें।';setTimeout(()=>m.textContent='',8000)}
+ }catch(e){console.error(e)}
+ b.disabled=false;b.textContent=old;
+}
+
+/* ---- ऑटो सेव / नए बिल ---- */
+const SK='gb_invoices',CK='gb_cur';
+let STORE={},curId=null,loading=false,svT=null,sT=null;
+try{STORE=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const $=id=>document.getElementById(id);
+const rowIn=tr=>tr.querySelectorAll('input');
+function newId(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function getData(){
+ return {inv:$('inv').value,dt:$('dt').value,nm:$('nm').value,ad:$('ad').value,cr:$('cr').value,sr:$('sr').value,gst:$('gst').value,
+  rows:[...tb.rows].map(tr=>{const i=rowIn(tr);return {n:i[0].value,q:i[1].value,r:i[2].value,c:i[5].dataset.m==='1'?i[5].value:null,s:i[7].dataset.m==='1'?i[7].value:null}})};
+}
+function setData(d){
+ loading=true;
+ while(tb.rows.length>22)tb.deleteRow(-1);
+ [...tb.rows].forEach(tr=>rowIn(tr).forEach(e=>{e.value='';e.dataset.m=''}));
+ while(tb.rows.length<d.rows.length)addRow();
+ ['inv','dt','nm','ad','cr','sr','gst'].forEach(k=>{$(k).value=d[k]||''});
+ d.rows.forEach((x,k)=>{const i=rowIn(tb.rows[k]);i[0].value=x.n||'';i[1].value=x.q||'';i[2].value=x.r||'';
+  if(x.c!=null){i[5].value=x.c;i[5].dataset.m='1'}if(x.s!=null){i[7].value=x.s;i[7].dataset.m='1'}});
+ loading=false;calc();ddClose();
+}
+function hasContent(d){return d.nm.trim()||d.ad.trim()||d.rows.some(x=>x.n.trim()||x.q||x.r)}
+function flash(t){const s=$('sv');s.textContent=t;clearTimeout(svT);svT=setTimeout(()=>s.textContent='',2500)}
+function saveNow(){
+ if(loading||!curId)return;
+ const d=getData();
+ if(hasContent(d))STORE[curId]={id:curId,t:Date.now(),tot:$('t5').value,d};else delete STORE[curId];
+ try{localStorage.setItem(SK,JSON.stringify(STORE));localStorage.setItem(CK,curId);flash('✔ ऑटो सेव')}catch(e){flash('सेव नहीं हो पाया')}
+}
+function sched(){if(loading)return;clearTimeout(sT);sT=setTimeout(saveNow,500)}
+const _calc=calc;calc=function(){_calc();sched()};
+document.addEventListener('input',sched);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(sT);saveNow()}});
+function nextInv(){const n=Object.values(STORE).map(x=>parseInt(x.d.inv)).filter(x=>!isNaN(x));return String((n.length?Math.max(...n):0)+1)}
+function blank(){return {inv:nextInv(),dt:'',nm:'',ad:'',cr:$('cr').value,sr:$('sr').value,gst:$('gst').value,rows:[]}}
+function newInvoice(){
+ clearTimeout(sT);saveNow();
+ curId=newId();setData(blank());
+ try{localStorage.setItem(CK,curId)}catch(e){}
+ window.scrollTo(0,0);flash('नया बिल शुरू');
+}
+function openSp(){clearTimeout(sT);saveNow();$('sps').value='';renderSp();$('sp').style.display='block'}
+function closeSp(){$('sp').style.display='none'}
+function renderSp(){
+ const q=$('sps').value.trim().toLowerCase(),l=$('spl');l.innerHTML='';
+ const arr=Object.values(STORE).sort((a,b)=>b.t-a.t).filter(x=>!q||((x.d.nm||'')+' '+(x.d.inv||'')).toLowerCase().includes(q));
+ if(!arr.length){const e=document.createElement('div');e.style.padding='14px';e.textContent='कोई सेव किया हुआ बिल नहीं मिला';l.appendChild(e);return}
+ arr.forEach(x=>{
+  const r=document.createElement('div');r.className='spi'+(x.id===curId?' cur':'');
+  const inf=document.createElement('div');inf.className='in';
+  const b=document.createElement('b');b.textContent=x.d.nm||'बिना नाम';
+  const sm=document.createElement('small');sm.textContent='बिल नं. '+(x.d.inv||'-')+(x.d.dt?' · '+x.d.dt:'')+(x.tot?' · कुल ₹'+x.tot:'');
+  inf.append(b,sm);inf.onclick=()=>openInv(x.id);
+  const o=document.createElement('button');o.textContent='खोलें';o.onclick=()=>openInv(x.id);
+  const d=document.createElement('button');d.className='del';d.textContent='🗑';
+  d.onclick=()=>{if(d.dataset.s){delInv(x.id)}else{d.dataset.s='1';d.textContent='पक्का?';setTimeout(()=>{d.dataset.s='';d.textContent='🗑'},3000)}};
+  r.append(inf,o,d);l.appendChild(r);
+ });
+}
+function openInv(id){
+ if(!STORE[id])return;
+ clearTimeout(sT);saveNow();
+ curId=id;setData(STORE[id].d);
+ try{localStorage.setItem(CK,curId)}catch(e){}
+ closeSp();window.scrollTo(0,0);flash('बिल खुल गया');
+}
+function delInv(id){
+ delete STORE[id];
+ try{localStorage.setItem(SK,JSON.stringify(STORE))}catch(e){}
+ if(id===curId){curId=newId();setData(blank())}
+ renderSp();
+}
+function pdfName(){
+ const n=($('nm').value||'').trim().replace(/[^\w\u0900-\u097F]+/g,'_').replace(/^_+|_+$/g,''),v=($('inv').value||'').trim().replace(/[^\w]+/g,'');
+ return (n||'Bill')+(v?'_'+v:'')+'.pdf';
+}
+try{curId=localStorage.getItem(CK)}catch(e){curId=null}
+if(curId&&STORE[curId])setData(STORE[curId].d);
+else{curId=curId||newId();const b=blank();setData(b)}
+</script>
+</body>
+</html>
