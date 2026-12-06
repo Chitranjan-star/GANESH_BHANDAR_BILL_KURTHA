@@ -12,7 +12,7 @@ body{margin:0;background:#888;font-family:Kokila,"Noto Serif Devanagari","Nirmal
 .bar{position:sticky;top:0;z-index:5;background:var(--bar);padding:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .bar button{font:inherit;font-size:16px;padding:6px 14px;border:1px solid #555;border-radius:6px;background:#0b3a4a;color:#fff}
 .wrap{overflow-x:auto;padding:10px}
-.page{width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);border:2px solid var(--ink);padding:8mm;position:relative;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;color:#000;font-size:15px;line-height:1.25}
+.page{box-sizing:border-box;width:210mm;min-height:297mm;margin:0 auto;background:var(--paper);border:2px solid var(--ink);padding:6mm 5mm;position:relative;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;color:#000;font-size:15px;line-height:1.25}
 .page *{color:#000}
 .top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
 .top i{font-weight:700}
@@ -35,8 +35,10 @@ tbody td{border-top:0;border-bottom:0}
 .split{display:flex}
 .split input{width:68%;padding:2px 1px}
 .split input:last-child{width:32%}
-.sp2 input{width:34%}
-.sp2 input:last-child{width:66%}
+.split.one input:first-child{width:100%}.split.one input:last-child{display:none}
+.split.nil input:first-child{display:none}.split.nil input:last-child{width:100%}
+.sp2 input{width:28%}
+.sp2 input:last-child{width:72%}
 .foot{display:flex;border:1.5px solid var(--ink);border-top:0}
 .bank{flex:0 0 61%;padding:3px 6px;font-weight:700;font-size:16px;border-right:1.5px solid var(--ink)}
 .bank .h{text-decoration:underline}
@@ -53,7 +55,7 @@ tbody td{border-top:0;border-bottom:0}
 @media print{
  @page{size:A4;margin:0}
  body{background:none}.bar{display:none}.wrap{padding:0;overflow:visible}
- .page{margin:0;border:2px solid var(--ink);zoom:.9;width:calc(210mm/.9);height:calc(297mm/.9);min-height:0}
+ .page{box-sizing:border-box;margin:0;border:2px solid var(--ink);zoom:.97;width:calc(210mm/.97);height:calc(297mm/.97);min-height:0}
  input{-webkit-print-color-adjust:exact}
 }
 .bank{padding:3px 6px;font-weight:700;font-size:16px;vertical-align:top}
@@ -67,6 +69,12 @@ tbody td{border-top:0;border-bottom:0}
 #dd .ddi b{white-space:nowrap;font-size:13px}
 @media print{#dd{display:none!important}}
 #dd{max-height:320px}
+#ud{position:absolute;z-index:50;display:none;width:200px;max-height:230px;overflow-y:auto;background:#fffbe6;border:2px solid #000;box-shadow:0 4px 12px rgba(0,0,0,.35);-webkit-overflow-scrolling:touch}
+#ud .udi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #bbb;font-size:16px;line-height:1.25;cursor:pointer;color:#000}
+#ud .udi small{font-size:12px;font-weight:700}
+tbody tr.sel td{background:rgba(190,40,40,.30)}
+@media print{tbody tr.sel td{background:none!important}}
+@media print{#ud{display:none!important}}
 #ddh{position:sticky;top:0;z-index:1;background:#fffbe6;padding:6px;border-bottom:2px solid #000}
 #dd #dds{display:block;width:100%;font:inherit;font-size:16px;padding:7px 8px;border:1.5px solid #000;background:#fff;margin-bottom:6px;outline:0}
 #dd #ddadd,#dd #ddsv{font:inherit;font-size:16px;font-weight:700;padding:8px;background:#000;color:#fff;border:0;border-radius:4px}
@@ -95,6 +103,9 @@ tbody td{border-top:0;border-bottom:0}
  <button onclick="openSp()">📂 सेव बिल</button>
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
  <button onclick="addRow()">+ पंक्ति जोड़ें</button>
+ <button onclick="document.getElementById('ph').click()">📷 फोटो से भरें</button><input type="file" id="ph" accept="image/*" style="display:none" onchange="photoFill(this)">
+ <button id="delb" onclick="delSel()" style="background:#8b1a1a">🗑 हटाएँ</button>
+ <button id="clrb" onclick="clearBill()" style="background:#8b1a1a">🧹 क्लियर</button>
  <button onclick="calc()">गणना</button>
  <button id="pdfb" onclick="makePdf()">PDF / प्रिंट (A4)</button>
  <button onclick="doPrint()">🖨 प्रिंट</button>
@@ -118,13 +129,13 @@ tbody td{border-top:0;border-bottom:0}
  <div class="row"><b>Address:-</b><input id="ad"></div>
 
  <table>
-  <colgroup><col style="width:7%"><col style="width:22%"><col style="width:8%"><col style="width:8%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:18%"></colgroup>
+  <colgroup><col style="width:6%"><col style="width:15%"><col style="width:9%"><col style="width:10%"><col style="width:13%"><col style="width:14%"><col style="width:14%"><col style="width:19%"></colgroup>
   <thead><tr>
    <th style="white-space:nowrap;font-size:12.5px;padding:2px 0;vertical-align:middle">Sl.No.</th><th>Name fo Produt</th><th>Qty.</th><th>Rate</th>
-   <th>Amount<small><span>Rs.</span><span>P.</span></small></th>
+   <th>Amount</th>
    <th>CGST<small><span>Rate</span><span>Amount</span></small></th>
    <th>SGST<small><span>Rate</span><span>Amount</span></small></th>
-   <th>Amount<small><span>Rs.</span><span>P.</span></small></th>
+   <th>Amount</th>
   </tr></thead>
   <tbody id="tb"></tbody>
   <tfoot><tr><td colspan="5" style="height:24px"></td><td></td><td></td><td></td></tr><tr><td colspan="5" rowspan="5" class="bank"><div class="h">Bank Detials</div><div>Bank :- S.B.I Bank Limited Kurtha (Arwal)</div><div>A/c No.- 32417274100</div><div>IFSC CODE- SBIN0014319</div><div>PAY ID- <span>2302510CR</span></div></td><td colspan="2" class="lb">Total</td><td><input class="ti" id="t1" readonly></td></tr>
@@ -164,20 +175,21 @@ function ddList(){
   const a=document.createElement('span');a.textContent=n;
   const b=document.createElement('b');b.textContent='GST '+r+'%';
   d.append(a,b);
-  d.onclick=()=>{if(!ddIn)return;ddIn.value=n;ddClose();calc()};
+  d.onclick=()=>{if(!ddIn)return;const inp=ddIn;inp.value=n;ddClose();autoUnit(inp.closest('tr').querySelectorAll('input')[1]);calc()};
   ddl.appendChild(d);
  });
  if(!ddl.children.length){const e=document.createElement('div');e.className='ddi';e.textContent='कोई नाम नहीं मिला — "+ नया जोड़ें" दबाएँ';ddl.appendChild(e)}
 }
 function ddOpen(inp,typed){
+ if(typeof udClose==='function')udClose();
  if(ddIn!==inp){dds.value='';ddf.style.display='none'}
  ddIn=inp;
  if(typed)dds.value=inp.value;
  ddList();
  const pr=document.getElementById('page').getBoundingClientRect(),ir=inp.getBoundingClientRect();
- dd.style.left=Math.max(0,ir.left-pr.left)+'px';
- dd.style.top=(ir.bottom-pr.top+1)+'px';
- dd.style.width=Math.max(ir.width,290)+'px';
+ dd.style.left=Math.max(0,(ir.left-pr.left)/ZF)+'px';
+ dd.style.top=((ir.bottom-pr.top)/ZF+1)+'px';
+ dd.style.width=Math.max(ir.width/ZF,290)+'px';
  dd.style.display='block';
 }
 dds.oninput=ddList;
@@ -200,17 +212,175 @@ document.addEventListener('pointerdown',e=>{if(!ddIn)return;if(dd.contains(e.tar
 let MAP={};try{MAP=JSON.parse(localStorage.getItem('gstmap')||'{}')}catch(e){}
 function saveMap(){try{localStorage.setItem('gstmap',JSON.stringify(MAP))}catch(e){}}
 const tb=document.getElementById('tb');
-const cell='<td><div class="split"><input class="r" readonly><input class="r" readonly></div></td>';
-const rcell='<td><div class="split sp2"><input class="r" inputmode="decimal" oninput="rateEdit(this)"><input class="r" readonly></div></td>';
+const cell='<td><div class="split one"><input class="r" readonly><input class="r" readonly></div></td>';
+const tcell='<td><div class="split one"><input class="r" inputmode="decimal" autocomplete="off" onfocus="if(this.value)this.value=this.value.replace(/[^0-9.]/g,\'\');this.select()" oninput="totEdit(this)" onchange="calc()"><input class="r" readonly></div></td>';
+const rcell='<td><div class="split sp2"><input class="r" inputmode="decimal" onfocus="rdOpen(this)" onclick="rdOpen(this)" oninput="rateEdit(this)" onchange="fmtRate(this)"><input class="r" readonly onclick="nilOpen(this)"></div></td>';
 function addRow(){
  const n=tb.rows.length+1,tr=tb.insertRow();
- tr.innerHTML='<td style="text-align:center;vertical-align:middle">'+n+'</td><td><input autocomplete="off" onfocus="ddOpen(this)" onclick="ddOpen(this)" oninput="calc();ddOpen(this,true)"></td><td><input class="r" oninput="calc()" inputmode="decimal"></td><td><input class="r" oninput="calc()" inputmode="decimal"></td>'+cell+rcell+rcell+cell;
+ tr.innerHTML='<td class="sn" onclick="selRow(this)" style="text-align:center;vertical-align:middle;cursor:pointer;user-select:none">'+n+'</td><td><input autocomplete="off" onfocus="ddOpen(this)" onclick="ddOpen(this)" oninput="calc();ddOpen(this,true)"></td><td><input class="r" autocomplete="off" onfocus="udOpen(this)" onclick="udOpen(this)" oninput="calc()" onchange="autoUnit(this)" inputmode="decimal"></td><td><input class="r" onfocus="rateFocus(this)" oninput="calc()" onchange="rate2(this)" inputmode="decimal"></td>'+cell+rcell+rcell+tcell;
 }
 for(let i=0;i<22;i++)addRow();
-const f=x=>(Math.round(x*100)/100);
+const f=x=>Math.round((x+Number.EPSILON)*100)/100;
+const rs=v=>'Rs:-'+f(v).toFixed(2);
 const pf=v=>parseFloat(v)||0;
 function split(v){const r=Math.floor(Math.abs(v)),p=Math.round((Math.abs(v)-r)*100);return [r,String(p).padStart(2,'0')]}
 function setGst(){const g=pf(document.getElementById('gst').value);const h=g?String(g/2):'';document.getElementById('cr').value=h;document.getElementById('sr').value=h;calc()}
+function totEdit(el){
+ calc();
+ const i=el.closest('tr').querySelectorAll('input');
+ const T=pf(el.value.replace(/[^0-9.]/g,''));
+ if(!(T>0))return;
+ let q=parseFloat(i[1].value);
+ if(!(q>0))q=1;
+ const cr=pf(i[5].value),sr=pf(i[7].value);
+ const fw=r=>{const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100);return f(a+c+s)};
+ const base=T/(1+(cr+sr)/100)/q;let best=null,bd=1e9;
+ {
+  for(const d of [0,1,2,3,4]){const st=Math.pow(10,-d),r0=Math.round(base/st);
+  for(let k=-4;k<=4;k++){const rr=+((r0+k)*st).toFixed(d);if(rr<=0)continue;const dv=Math.abs(fw(rr)-T);if(dv<bd-1e-9){bd=dv;best=rr}}
+  if(bd<0.06)break;}
+  
+ }
+ if(best===null)best=Math.max(1,Math.round(base));
+ i[2].value='Rs:-'+rateStr(best);
+ calc();
+}
+const UNITS=["Pc","Kg","Gm","Quintal","Ltr","Ml","Packet","Box","Dozen","Set","Pair","Bundle","Bag","Bottle","Carton","Ream","Roll","Meter","Ft","Sq.ft","Cft","Nos"];
+const ud=document.createElement('div');ud.id='ud';document.getElementById('page').appendChild(ud);
+let udIn=null;
+function udClose(){ud.style.display='none';udIn=null}
+const UMR={"चावल":"Kg","गेहूँ / आटा":"Kg","दाल":"Kg","सब्जी":"Kg","नमक":"Kg","खाद्य तेल":"Ltr","मसाला (पैक्ड)":"Packet","सीमेंट":"Bag","बालू":"Cft","गिट्टी":"Cft","ईंट":"Nos","सरिया (TMT)":"Kg","पेंट / रंग-रोगन":"Ltr","डिस्टेंपर":"Kg","पुट्टी / प्राइमर":"Kg","स्याही (इंक)":"Bottle","फिनाइल / हैंडवाश":"Bottle","चॉक (खड़िया)":"Box","क्रेयॉन / रंगीन पेंसिल":"Box","कलर बॉक्स":"Box","A4 कागज़ (प्रिंटिंग पेपर)":"Ream","टाइल्स":"Box","पाइप (PVC)":"Meter","बिजली तार / वायर":"Meter","कील / स्क्रू / हार्डवेयर":"Kg","जूता":"Pair","स्कूल ड्रेस (कपड़ा)":"Meter","खेल सामग्री":"Set","गैस सिलेंडर (LPG)":"Nos","फ्लेक्स / बैनर":"Sq.ft","मरम्मत कार्य (सेवा)":"Nos","बर्तन (स्टील)":"Set"};
+const UM={};Object.keys(UMR).forEach(k=>UM[k.toLowerCase()]=UMR[k]);
+const UR=[[/चावल|rice|गेहूँ|गेहूं|wheat|आटा|atta|दाल|चीनी|sugar|नमक|salt|सब्जी|आलू|प्याज|सरिया|कील|nail/,'Kg'],
+ [/स्याही|\bink\b|हैंडवाश|handwash|फिनाइल|phenyl/,'Bottle'],[/तेल|\boil\b|दूध|milk|पेंट|paint/,'Ltr'],
+ [/सीमेंट|cement/,'Bag'],[/बालू|\bsand\b|गिट्टी|gravel/,'Cft'],[/ईंट|brick/,'Nos'],[/कागज|ream/,'Ream'],
+ [/पैकेट|packet|बिस्कुट|biscuit|मसाला/,'Packet'],[/जूता|चप्पल|shoe/,'Pair'],[/तार|wire|पाइप|pipe|कपड़ा|cloth/,'Meter'],
+ [/टाइल|tile|चॉक|chalk|क्रेयॉन|crayon/,'Box'],[/बोतल|bottle/,'Bottle'],[/दर्जन|dozen|अंडा|egg/,'Dozen']];
+function unitFor(name){
+ const k=String(name||'').trim().toLowerCase();if(!k)return '';
+ if(UM[k])return UM[k];
+ for(const [re,u] of UR){if(re.test(k))return u}
+ return 'Pc';
+}
+function setUnit(inp,u){const n=parseFloat(inp.value);inp.value=(n>=0?n:1)+' '+u}
+function autoUnit(inp){
+ const v=inp.value.trim();
+ if(!v||/[^\d.\s]/.test(v))return;
+ const u=unitFor(inp.closest('tr').querySelector('input').value);
+ if(u){setUnit(inp,u);calc()}
+}
+function udOpen(inp){
+ ddClose();udIn=inp;ud.innerHTML='';
+ {const d=document.createElement('div');d.className='udi';d.textContent='— खाली (Qty नहीं) —';d.onclick=()=>{udIn.value='';udClose();calc()};ud.appendChild(d)}
+ const sug=unitFor(inp.closest('tr').querySelector('input').value);
+ const list=sug?[sug,...UNITS.filter(u=>u!==sug)]:UNITS;
+ list.forEach((u,k)=>{
+  const d=document.createElement('div');d.className='udi';
+  const a=document.createElement('span');a.textContent=u;d.appendChild(a);
+  if(sug&&k===0){const t=document.createElement('small');t.textContent='सुझाव';d.appendChild(t)}
+  d.onclick=()=>{setUnit(udIn,u);udClose();calc()};
+  ud.appendChild(d);
+ });
+ const pr=document.getElementById('page').getBoundingClientRect(),ir=inp.getBoundingClientRect();
+ ud.style.left=Math.max(0,Math.min((ir.left-pr.left)/ZF,pr.width/ZF-210))+'px';
+ ud.style.top=((ir.bottom-pr.top)/ZF+1)+'px';
+ ud.style.display='block';ud.scrollTop=0;
+}
+document.addEventListener('pointerdown',e=>{if(!udIn)return;if(ud.contains(e.target)||e.target===udIn)return;udClose()});
+function shrink(file){return new Promise((res,rej)=>{
+ const fr=new FileReader();
+ fr.onerror=()=>rej(new Error('img'));
+ fr.onload=()=>{const im=new Image();
+  im.onerror=()=>rej(new Error('img'));
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',0.85)};
+  im.src=fr.result};
+ fr.readAsDataURL(file)})}
+async function photoFill(inp){
+ const file=inp.files&&inp.files[0];inp.value='';
+ if(!file)return;
+ const m=document.getElementById('msg'),say=(t,ms)=>{m.textContent=t;if(ms)setTimeout(()=>{if(m.textContent===t)m.textContent=''},ms)};
+ try{
+  const sample=(window.claude&&claude.use)?await claude.use('sample'):null;
+  if(!sample){say('फोटो पढ़ने की सुविधा यहाँ उपलब्ध नहीं है',6000);return}
+  say('फोटो पढ़ रहे हैं...');
+  const blob=await shrink(file);
+  const prompt='This photo shows a handwritten or printed list of items (Hindi or English) for a bill: product names with quantities. Read every item line.\n'+
+   'Return ONLY a JSON array, no other text and no markdown. Each element: {"name": string, "qty": number or null, "unit": string, "rate": number or null}.\n'+
+   'Rules: if the item clearly matches one of these known names, use that name exactly as spelled here; otherwise write the name as seen in the photo: '+PL.map(x=>x[0]).join(' | ')+'\n'+
+   'unit must be one of: '+UNITS.join(', ')+' (किलो=Kg, पैकेट=Packet, नग/पीस=Pc, लीटर=Ltr, दर्जन=Dozen, डिब्बा/बॉक्स=Box). If no unit is written use Pc. If no quantity is written use null. '+
+   'rate is the price per unit only if it is written on that line, else null. Do not invent items that are not in the photo.';
+  const data=await sample.json(prompt,{images:[blob],modelTier:'default',cache:false});
+  const arr=Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:[]);
+  let n=0;
+  arr.forEach(x=>{
+   if(!x||!x.name)return;
+   let tr=[...tb.rows].find(r=>{const i=r.querySelectorAll('input');return !i[0].value.trim()&&!i[1].value.trim()&&!i[2].value.trim()});
+   if(!tr){addRow();tr=tb.rows[tb.rows.length-1]}
+   const i=tr.querySelectorAll('input');
+   i[0].value=String(x.name).slice(0,80);
+   const q=parseFloat(x.qty),u=UNITS.find(v=>v.toLowerCase()===String(x.unit||'').toLowerCase())||unitFor(x.name)||'Pc';
+   i[1].value=q>0?q+' '+u:'';
+   const r=parseFloat(x.rate);if(r>0)i[2].value='Rs:-'+rateStr(Math.round(r*100)/100);
+   n++;
+  });
+  calc();
+  say(n?(n+' आइटम भरे गए — कृपया एक बार जाँच लें'):'फोटो में कोई आइटम नहीं मिला',8000);
+ }catch(e){
+  say(e&&e.code==='not_granted'?'फोटो पढ़ने की अनुमति नहीं मिली':'फोटो पढ़ नहीं पाए, दोबारा कोशिश करें',6000);
+ }
+}
+function rate2(el){const n=pn(el.value);el.value=(el.value.trim()===''||isNaN(n))?'':'Rs:-'+rateStr(Math.round((n+Number.EPSILON)*100)/100);calc()}
+function clearBill(){
+ const b=document.getElementById('clrb');
+ if(!b.dataset.s){b.dataset.s='1';b.textContent='पक्का क्लियर?';setTimeout(()=>{b.dataset.s='';b.textContent='🧹 क्लियर'},3000);return}
+ b.dataset.s='';b.textContent='🧹 क्लियर';
+ const g=id=>document.getElementById(id).value;
+ setData({inv:g('inv'),dt:'',nm:'',ad:'',cr:g('cr'),sr:g('sr'),gst:g('gst'),rows:[]});
+ udClose();flash('बिल क्लियर हो गया');
+}
+function selRow(td){td.parentNode.classList.toggle('sel');selCount()}
+function selCount(){const n=tb.querySelectorAll('tr.sel').length;document.getElementById('delb').textContent='🗑 हटाएँ'+(n?' ('+n+')':'')}
+function clearSel(){tb.querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'));selCount()}
+function delSel(){
+ const rows=[...tb.querySelectorAll('tr.sel')];
+ if(!rows.length){const m=document.getElementById('msg');m.textContent='पहले नीचे टेबल में पंक्ति का Sl.No. दबाकर पंक्ति चुनें, फिर यहाँ दबाएँ।';setTimeout(()=>m.textContent='',6000);return}
+ ddClose();udClose();
+ rows.forEach(r=>r.remove());
+ while(tb.rows.length<22)addRow();
+ [...tb.rows].forEach((r,k)=>{r.cells[0].textContent=k+1});
+ selCount();calc();
+}
+function rateStr(n){return Number.isInteger(n)?String(n):n.toFixed(2)}
+function pn(v){return parseFloat(String(v).replace(/[^0-9.]/g,''))}
+function rateFocus(el){if(el.value)el.value=el.value.replace(/[^0-9.]/g,'');el.select()}
+function nilOpen(el){if(el.parentNode.classList.contains('nil'))rdOpen(el)}
+function rateSet(el,v){
+ const i=el.closest('tr').querySelectorAll('input'),key=i[0].value.trim().toLowerCase(),t=v?v+'%':'';
+ i[5].value=t;i[7].value=t;i[5].dataset.m='1';i[7].dataset.m='1';
+ if(key){MAP[key]={c:t,s:t};saveMap()}
+ calc();
+}
+function rdOpen(inp){
+ ddClose();udIn=inp;ud.innerHTML='';
+ [['0% — खाली रहेगा',0],['2.5%',2.5],['6%',6],['9%',9],['14%',14]].forEach(([l,v])=>{
+  const d=document.createElement('div');d.className='udi';d.textContent=l;
+  d.onclick=()=>{rateSet(inp,v);udClose()};ud.appendChild(d);
+ });
+ const pr=document.getElementById('page').getBoundingClientRect(),ir=inp.getBoundingClientRect();
+ ud.style.left=Math.max(0,Math.min((ir.left-pr.left)/ZF,pr.width/ZF-210))+'px';
+ ud.style.top=((ir.bottom-pr.top)/ZF+1)+'px';
+ ud.style.display='block';ud.scrollTop=0;
+ if(inp.select)inp.select();
+}
+function fmtRate(el){
+ const v=el.value.trim();
+ if(v!==''&&pf(v)===0){rateSet(el,0);return}
+ if(v&&!/%$/.test(v))el.value=v+'%';
+ rateEdit(el);
+}
 function rateEdit(el){
  const i=el.closest('tr').querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase();
  const isC=el===i[5],other=isC?i[7]:i[5];
@@ -219,36 +389,52 @@ function rateEdit(el){
  calc();
 }
 function grow(t){t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}
-function fitAll(){tb.querySelectorAll('input').forEach(e=>{let z=15;e.style.fontSize=z+'px';while(e.scrollWidth>e.clientWidth&&z>8){z--;e.style.fontSize=z+'px'}})}
+function updSn(){
+ const rows=[...tb.rows];let last=-1;
+ rows.forEach((tr,k)=>{const i=tr.querySelectorAll('input');if(i[0].value.trim()||i[1].value.trim()||i[2].value.trim())last=k});
+ rows.forEach((tr,k)=>{const t=k<=last?String(k+1):'';if(tr.cells[0].textContent!==t)tr.cells[0].textContent=t});
+}
+function fitAll(){
+ updSn();
+ const ins=[...tb.querySelectorAll('input')],tot=[...document.querySelectorAll('.ti')];
+ const set=v=>{ins.forEach(e=>{e.style.fontSize=v+'px'});tot.forEach(e=>{e.style.fontSize=v+'px'})};
+ let z=14;set(z);
+ while(z>10&&ins.some(e=>e.scrollWidth>e.clientWidth)){z--;set(z)}
+}
 function calc(){
  const dc=pf(document.getElementById('cr').value),ds=pf(document.getElementById('sr').value);
- let sum=0,cg=0,sg=0;
+ let sum=0,cg=0,sg=0,rsum=0;
  [...tb.rows].forEach(tr=>{
   const i=tr.querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase(),m=MAP[key];
   let cr,sr;
   const pr=PR[key];
   if(i[5].dataset.m==='1'){cr=pf(i[5].value);sr=pf(i[7].value)}
-  else if(m){cr=pf(m.c);sr=pf(m.s);i[5].value=cr||'';i[7].value=sr||''}
-  else if(pr!==undefined){cr=sr=pr/2;i[5].value=String(cr);i[7].value=String(sr)}
-  else{cr=dc;sr=ds;i[5].value=cr||'';i[7].value=sr||''}
-  const q=parseFloat(i[1].value),r=parseFloat(i[2].value);
-  if(isNaN(q)||isNaN(r)){[3,4,6,8,9,10].forEach(k=>i[k].value='');return}
+  else if(m){cr=pf(m.c);sr=pf(m.s);i[5].value=cr?cr+'%':'';i[7].value=sr?sr+'%':''}
+  else if(pr!==undefined){cr=sr=pr/2;i[5].value=cr?cr+'%':'';i[7].value=sr?sr+'%':''}
+  else{cr=dc;sr=ds;i[5].value=cr?cr+'%':'';i[7].value=sr?sr+'%':''}
+  let q=parseFloat(i[1].value);if(isNaN(q))q=1;let r=pn(i[2].value);if(!isNaN(r)&&document.activeElement!==i[2]&&!/^Rs/.test(i[2].value)){i[2].value='Rs:-'+rateStr(r)}
+  if(isNaN(q)||isNaN(r)){[3,4,6,8,10].forEach(k=>i[k].value='');i[5].closest('.split').classList.remove('nil');i[7].closest('.split').classList.remove('nil');if(document.activeElement!==i[9])i[9].value='';return}
   const a=f(q*r),c=f(a*cr/100),s=f(a*sr/100),t=f(a+c+s);
   const [a1,a2]=split(a),[t1,t2]=split(t);
-  i[3].value=a1;i[4].value=a2;
-  i[6].value=c?c.toFixed(2):'';i[8].value=s?s.toFixed(2):'';
-  i[9].value=t1;i[10].value=t2;
-  sum+=a;cg+=c;sg+=s;
+  i[3].value=rs(a);i[4].value='';
+  i[6].value=c?rs(c):(cr?'':'NIL');i[8].value=s?rs(s):(sr?'':'NIL');i[5].closest('.split').classList.toggle('nil',!cr);i[7].closest('.split').classList.toggle('nil',!sr);if(!cr&&document.activeElement!==i[5])i[5].value='';if(!sr&&document.activeElement!==i[7])i[7].value='';
+  if(document.activeElement!==i[9])i[9].value=rs(Math.round(t));i[10].value='';
+  sum+=a;cg+=c;sg+=s;rsum+=Math.round(t);
  });
- const w=(id,v)=>document.getElementById(id).value=v?f(v).toFixed(2):'';
- w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);w('t5',sum+cg+sg);
+ const w=(id,v)=>document.getElementById(id).value=v?rs(v):'';
+ w('t1',sum);w('t2',cg);w('t3',sg);w('t4',cg+sg);if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?cg:k===1?sg:cg+sg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=rsum?rs(rsum):''
  fitAll();
 }
 function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
 fit();window.addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);
+let ZF=1;
+function fitScreen(){const pg=document.getElementById('page'),w=document.querySelector('.wrap');if(!pg||!w)return;
+ pg.style.zoom='';const full=pg.offsetWidth,avail=document.documentElement.clientWidth-20;ZF=Math.min(1,avail/full);pg.style.zoom=ZF<1?ZF:'';}
+window.addEventListener('beforeprint',()=>{document.getElementById('page').style.zoom='';ZF=1});window.addEventListener('afterprint',fitScreen);window.addEventListener('resize',fitScreen);window.addEventListener('load',fitScreen);setTimeout(fitScreen,50);
 let DL=null;
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 function doPrint(){
+ clearSel();
  try{window.print()}catch(e){}
  const m=document.getElementById('msg');
  m.textContent='अगर प्रिंट न खुले तो पेज के ऊपर के मेनू में Export → PDF दबाएँ, वहाँ से A4 प्रिंट खुलेगा।';
@@ -259,17 +445,18 @@ async function makePdf(forPrint){
  if(!DL){alert&&0;b.textContent='PDF यहाँ उपलब्ध नहीं';setTimeout(()=>b.textContent=old,2500);return}
  b.disabled=true;b.textContent='बन रहा है...';
  try{
-  calc();ddClose();
-  const pg=document.getElementById('page');
+  clearSel();calc();ddClose();
+  const pg=document.getElementById('page');pg.style.zoom='';ZF=1;
   const cv=await html2canvas(pg,{scale:2,backgroundColor:'#f3dd8f',scrollX:0,scrollY:-window.scrollY});
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
   doc.setFillColor(243,221,143);doc.rect(0,0,210,297,'F');
-  const mg=4,mw=210-2*mg,mh=297-2*mg;let w=mw,h=cv.height*mw/cv.width;
+  const mg=2,mw=210-2*mg,mh=297-2*mg;let w=mw,h=cv.height*mw/cv.width;
   if(h>mh){h=mh;w=cv.width*mh/cv.height}
   doc.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',(210-w)/2,(297-h)/2,w,h);
   await DL.save({filename:pdfName(),data:doc.output('blob')});
   if(forPrint){const m=document.getElementById('msg');m.textContent='A4 PDF तैयार है। उसे खोलकर प्रिंट (Print) करें।';setTimeout(()=>m.textContent='',8000)}
  }catch(e){console.error(e)}
+ fitScreen();
  b.disabled=false;b.textContent=old;
 }
 
@@ -286,7 +473,7 @@ function getData(){
 }
 function setData(d){
  loading=true;
- while(tb.rows.length>22)tb.deleteRow(-1);
+ clearSel();while(tb.rows.length>22)tb.deleteRow(-1);
  [...tb.rows].forEach(tr=>rowIn(tr).forEach(e=>{e.value='';e.dataset.m=''}));
  while(tb.rows.length<d.rows.length)addRow();
  ['inv','dt','nm','ad','cr','sr','gst'].forEach(k=>{$(k).value=d[k]||''});
@@ -324,7 +511,7 @@ function renderSp(){
   const r=document.createElement('div');r.className='spi'+(x.id===curId?' cur':'');
   const inf=document.createElement('div');inf.className='in';
   const b=document.createElement('b');b.textContent=x.d.nm||'बिना नाम';
-  const sm=document.createElement('small');sm.textContent='बिल नं. '+(x.d.inv||'-')+(x.d.dt?' · '+x.d.dt:'')+(x.tot?' · कुल ₹'+x.tot:'');
+  const sm=document.createElement('small');sm.textContent='बिल नं. '+(x.d.inv||'-')+(x.d.dt?' · '+x.d.dt:'')+(x.tot?' · कुल '+x.tot:'');
   inf.append(b,sm);inf.onclick=()=>openInv(x.id);
   const o=document.createElement('button');o.textContent='खोलें';o.onclick=()=>openInv(x.id);
   const d=document.createElement('button');d.className='del';d.textContent='🗑';
