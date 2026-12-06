@@ -463,14 +463,14 @@ function calc(){
   const [a1,a2]=split(a),[t1,t2]=split(t);
   if(document.activeElement!==i[3])i[3].value=rs(a);i[4].value='';
   i[6].value=c?rs(c):(cr?'':'NIL');i[8].value=s?rs(s):(sr?'':'NIL');i[5].closest('.split').classList.toggle('nil',!cr);i[7].closest('.split').classList.toggle('nil',!sr);if(!cr&&document.activeElement!==i[5])i[5].value='';if(!sr&&document.activeElement!==i[7])i[7].value='';
-  const lv=EQ?a:Math.round(t);if(document.activeElement!==i[9])i[9].value=rs(lv);i[10].value='';
+  const lv=EQ?a:Math.round(t);if(document.activeElement!==i[9])i[9].value=EQ?rs(lv):'Rs:-'+lv;i[10].value='';
   sum+=a;cg+=c;sg+=s;rsum+=lv;
  });
  const w=(id,v)=>document.getElementById(id).value=v?rs(v):'';
  const fcv=document.getElementById('cr').value.trim(),fsv=document.getElementById('sr').value.trim(),fm=fcv!==''||fsv!=='';
- const tcg=fm?f(sum*pf(fcv)/100):cg,tsg=fm?f(sum*pf(fsv)/100):sg,t5v=fm?Math.round(sum+tcg+tsg):rsum;
- w('t1',sum);w('t2',tcg);w('t3',tsg);w('t4',f(tcg+tsg));if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?tcg:k===1?tsg:tcg+tsg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=t5v?rs(f(t5v)):''
- {const g=(id,v,nil)=>document.getElementById(id).value=v?rs(v):(nil&&sum>0?'NIL':'');g('f1',sum);g('f2',cg,1);g('f3',sg,1);g('f4',f(rsum))}
+ const tcg=fm?f(sum*pf(fcv)/100):cg,tsg=fm?f(sum*pf(fsv)/100):sg,t5v=fm?Math.round(sum+tcg+tsg):Math.round(rsum);
+ w('t1',sum);w('t2',tcg);w('t3',tsg);w('t4',f(tcg+tsg));if(sum>0){['t2','t3','t4'].forEach((id,k)=>{if(!(k===0?tcg:k===1?tsg:tcg+tsg))document.getElementById(id).value='NIL'})}document.getElementById('t5').value=t5v?(EQ?rs(f(t5v)):'Rs:-'+t5v):''
+ {const g=(id,v,nil)=>document.getElementById(id).value=v?rs(v):(nil&&sum>0?'NIL':'');g('f1',sum);g('f2',cg,1);g('f3',sg,1);document.getElementById('f4').value=rsum?(EQ?rs(Math.round(rsum)):'Rs:-'+Math.round(rsum)):''}
  fitAll();
 }
 function fit(){const h=document.getElementById('ttl');h.style.fontSize='62px';let s=62;while(h.scrollWidth>h.clientWidth&&s>20){s--;h.style.fontSize=s+'px'}}
@@ -501,14 +501,14 @@ function tgtApply(){
  if(!(cur>0))return;
  const k=T/cur;
  rows.forEach(o=>{o.r=Math.max(1,Math.round(o.r0*k))});
- let D=T-rows.reduce((t,o)=>t+fw(o,o.r),0);
- if(D!==0){
+ let D=f(T-rows.reduce((t,o)=>t+fw(o,o.r),0));
+ if(Math.abs(D)>0.004){
   const cand=[...rows].sort((x,y)=>((y.q===1)-(x.q===1))||(fw(y,y.r)-fw(x,x.r)));
   for(const o of cand){
-   const Rt=fw(o,o.r)+D;if(Rt<=0)continue;
+   const Rt=f(fw(o,o.r)+D);if(Rt<=0)continue;
    const base=Rt/(o.q*(1+(o.cr+o.sr)/100));let ok=false;
    for(const d of [0,1,2]){const st=Math.pow(10,-d),r0=Math.round(base/st);
-    for(let j=-4;j<=4&&!ok;j++){const rr=+((r0+j)*st).toFixed(d);if(rr>0&&fw(o,rr)===Rt){o.r=rr;ok=true}}
+    for(let j=-8;j<=8&&!ok;j++){const rr=+((r0+j)*st).toFixed(d);if(rr>0&&Math.abs(fw(o,rr)-Rt)<0.004){o.r=rr;ok=true}}
     if(ok)break}
    if(ok){D=0;break}
   }
@@ -516,8 +516,8 @@ function tgtApply(){
  rows.forEach(o=>{o.i[2].value='Rs:-'+rateStr(o.r)});
  document.getElementById('tgp').value='';
  calc();
- const got=rows.reduce((t,o)=>t+fw(o,o.r),0);
- msg.textContent=got===T?'कुल राशि Rs '+T+' के हिसाब से सभी आइटम एडजस्ट हो गए':'लगभग एडजस्ट हुआ (Rs '+got+')';
+ const got=f(rows.reduce((t,o)=>t+fw(o,o.r),0));
+ msg.textContent=Math.abs(got-T)<0.005?'कुल राशि Rs '+T+' के हिसाब से सभी आइटम एडजस्ट हो गए':'लगभग एडजस्ट हुआ (Rs '+got+')';
  setTimeout(()=>msg.textContent='',5000);
 }
 let tgpT=null;
