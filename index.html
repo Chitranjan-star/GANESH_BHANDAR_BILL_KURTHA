@@ -134,7 +134,7 @@ body.cap .sig{margin-top:10px}
  <button onclick="openSp()">📂 सेव बिल</button>
  <button onclick="openCopy()" title="किसी पुराने बिल का सारा डेटा लेकर नया बिल बनाएँ" style="background:#5a2d82">📋 बिल से कॉपी</button>
  <button onclick="bkDownload()" title="सारे सेव बिल और सेटिंग्स की बैकअप फ़ाइल डाउनलोड करें" style="background:#1d6b2f">💾 बैकअप डाउनलोड</button>
- <button onclick="document.getElementById('bkf').click()" title="बैकअप फ़ाइल से सारा डेटा वापस लाएँ" style="background:#6b4a1d">♻ बैकअप रिस्टोर</button><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="bkRestore(this)">
+ <button onclick="document.getElementById('bkf').click()" title="बैकअप फ़ाइल से सारा डेटा वापस लाएँ" style="background:#6b4a1d">♻ बैकअप रिस्टोर</button><input type="file" id="bkf" style="display:none" onchange="bkRestore(this)">
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
  <button onclick="addRow()">+ पंक्ति जोड़ें</button>
  <button onclick="document.getElementById('ph').click()">📷 फोटो से भरें</button><input type="file" id="ph" accept="image/*" style="display:none" onchange="photoFill(this)">
@@ -1308,6 +1308,8 @@ function bkRestore(inp){
    const d=o.data;
    let nb=0;try{nb=Object.keys(JSON.parse(d.gb_invoices||'{}')).length}catch(e){}
    if(!confirm('बैकअप से '+nb+' बिल और सेटिंग्स वापस लाएँ?\n(मौजूदा बिल बने रहेंगे; एक ही बिल होने पर बैकअप वाला लगेगा)'))return;
+   /* रिस्टोर के दौरान ऑटो-सेव बंद, वरना पेज रीलोड होते समय पुराना डेटा नए डेटा पर चढ़ जाता है */
+   loading=true;clearTimeout(sT);clearTimeout(svT);
    Object.keys(d).forEach(k=>{
     if(k==='gb_invoices'){
      let cur={},inc={};
@@ -1324,7 +1326,7 @@ function bkRestore(inp){
    });
    alert('✔ रिस्टोर हो गया। पेज दोबारा खुलेगा।');
    location.reload();
-  }catch(e){alert('यह सही बैकअप फ़ाइल नहीं है।')}
+  }catch(e){loading=false;alert('यह सही बैकअप फ़ाइल नहीं है।')}
  };
  r.readAsText(f);
 }
