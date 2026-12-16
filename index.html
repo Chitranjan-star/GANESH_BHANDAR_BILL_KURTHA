@@ -1393,5 +1393,59 @@ setLng=function(v){
  setTimeout(()=>setLng(v),300);
 })();
 </script>
+<script>
+/* Enter dabate hi cursor niche wali row ke usi column me jaye */
+(function(){
+ const HEAD=['inv','dt','nm','ad'];
+ function editable(el){return el&&el.tagName==='INPUT'&&!el.readOnly&&!el.disabled&&el.type!=='button'&&el.type!=='file'&&el.offsetParent!==null}
+ function go(el,sel){
+  if(!el)return;
+  el.focus();
+  if(sel!==false)setTimeout(()=>{try{el.select()}catch(e){}},0);
+ }
+ function cellInput(tr,idx){
+  if(!tr)return null;
+  const td=tr.cells[idx];if(!td)return null;
+  return [...td.querySelectorAll('input')].find(editable)||null;
+ }
+ document.addEventListener('focusin',e=>{
+  const t=e.target;
+  if(t&&t.tagName==='INPUT'&&(t.closest('#tb')||HEAD.includes(t.id)))t.setAttribute('enterkeyhint','next');
+ });
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+  const el=e.target;
+  if(!el||el.tagName!=='INPUT')return;
+  const td=el.closest('#tb td');
+  if(td){
+   e.preventDefault();
+   const tr=td.parentElement,idx=td.cellIndex,rows=[...tb.rows],r=rows.indexOf(tr);
+   if(e.shiftKey){
+    const prev=cellInput(rows[r-1],idx);
+    if(prev)go(prev);
+    return;
+   }
+   let next=rows[r+1];
+   if(!next){addRow();next=tb.rows[tb.rows.length-1]}
+   let target=cellInput(next,idx);
+   /* us row ka dibba nahi mila to pehla bharne wala dibba */
+   if(!target)target=[...next.querySelectorAll('input')].find(editable);
+   if(typeof ddClose==='function')ddClose();
+   if(typeof udClose==='function')udClose();
+   go(target);
+   next.scrollIntoView&&target&&target.scrollIntoView({block:'nearest'});
+   return;
+  }
+  const h=HEAD.indexOf(el.id);
+  if(h>-1){
+   e.preventDefault();
+   let nxt=null;
+   for(let k=h+1;k<HEAD.length&&!nxt;k++){const c=document.getElementById(HEAD[k]);if(editable(c))nxt=c}
+   if(!nxt)nxt=cellInput(tb.rows[0],1);
+   go(nxt);
+  }
+ },true);
+})();
+</script>
 </body>
 </html>
