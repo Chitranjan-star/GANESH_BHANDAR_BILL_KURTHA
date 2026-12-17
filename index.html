@@ -954,7 +954,7 @@ document.addEventListener('focusout',e=>{
 function setLng(v){
  HI=v==='hi';LC=null;
  try{localStorage.setItem('gb_lng',v)}catch(e){}
- const m=$('msg'),t=HI?'हिंदी ऑटो चालू: English में लिखकर स्पेस दबाएँ, शब्द हिंदी हो जाएगा। (ं/लंबी मात्रा के लिए aa, ee, oo लिखें; वापस English के लिए Backspace दबाएँ)':'सामान्य (English) टाइपिंग चालू';
+ const m=$('msg'),t=HI?'हिंदी ऑटो चालू: English में लिखते ही साथ-साथ हिंदी बनती जाएगी (जैसे ramesh → रमेश)। (ं/लंबी मात्रा के लिए aa, ee, oo लिखें; वापस English के लिए Backspace दबाएँ)':'सामान्य (English) टाइपिंग चालू';
  m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},9000);
 }
 try{if(localStorage.getItem('gb_lng2')!=='1'){localStorage.setItem('gb_lng2','1');localStorage.setItem('gb_lng','hi')}if(localStorage.getItem('gb_lng')!=='en'){HI=true;$('lng').value='hi'}}catch(e){HI=true;$('lng').value='hi'}
@@ -1445,6 +1445,156 @@ setLng=function(v){
    go(nxt);
   }
  },true);
+})();
+</script>
+<style>
+#dd{display:none!important}
+#catPn{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding-top:6vh;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif}
+#catPn .cbox{background:#fffbe6;color:#000;width:min(94vw,520px);max-height:86vh;display:flex;flex-direction:column;border:2px solid #000;border-radius:8px}
+#catPn .ch{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid #000;font-size:18px;gap:8px}
+#catPn button{font:inherit;font-size:16px;border:1.5px solid #000;background:#fff;color:#000;border-radius:4px;padding:4px 10px}
+#catPn #cMsg{padding:6px 10px;font-size:14px;color:#0a6b1f;font-weight:700;min-height:20px}
+#catPn #cQ{font:inherit;font-size:16px;margin:0 8px 8px;padding:7px 8px;border:1.5px solid #000;background:#fff;color:#000}
+#catPn #cL{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#catPn .cg{background:#000;color:#fff;padding:5px 10px;font-weight:700;position:sticky;top:0}
+#catPn .ci{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #bbb;font-size:17px;line-height:1.25;cursor:pointer}
+#catPn .ci small{white-space:nowrap;font-size:12px;color:#444}
+#catPn .ci.on{background:#d9f2d0}
+#catPn .ci .bd{font-weight:700;color:#0a6b1f;margin-left:4px}
+@media print{#catPn{display:none!important}}
+</style>
+<script>
+/* सामग्री चुनें: श्रेणी -> सूची -> दबाते ही अगली खाली पंक्ति में भर जाए */
+(function(){
+ const RAW=`🎨 पेंट / रंग-रोगन|इमल्शन पेंट (दीवार):18:Ltr|डिस्टेंपर (दीवार):18:Kg|एनामेल पेंट (गेट / ग्रिल):18:Ltr|प्राइमर (सफेद):18:Ltr|वाल पुट्टी:18:Kg|सफेद सीमेंट:18:Kg|चूना / व्हाइट वॉश:18:Kg|तारपीन तेल / थिनर:18:Ltr|सैंड पेपर (रेगमाल):18:Pc|पेंट ब्रश:18:Pc|पेंट रोलर:18:Pc|मास्किंग टेप:18:Roll|ब्लैकबोर्ड पेंट:18:Ltr|वाटरप्रूफिंग कोटिंग:18:Ltr|पोस्टर कलर:18:Box
+🧱 सीमेंट / निर्माण सामग्री|सीमेंट (OPC / PPC):18:Bag|बालू (रेत):5:Cft|गिट्टी (चिप्स):5:Cft|ईंट (लाल / फ्लाई ऐश):5:Nos|सरिया (TMT):18:Kg|बाइंडिंग तार:18:Kg|पत्थर की धूल / मौरंग:5:Cft|टाइल्स (फर्श):18:Box|टाइल एडहेसिव:18:Kg|मार्बल / ग्रेनाइट:18:Sq.ft|चदरा / टीन शेड:18:Sq.ft|आरसीसी रिंग / पाइप:18:Nos|वायर मेश (जाली):18:Kg|लकड़ी (पाटिया / कड़ी):18:Cft|पानी की टंकी (प्लास्टिक):18:Nos
+⚡ बिजली सामान|बिजली तार / केबल:18:Meter|स्विच:18:Pc|सॉकेट / प्लग:18:Pc|MCB / फ्यूज:18:Pc|स्विच बोर्ड / बॉक्स:18:Pc|LED बल्ब:18:Pc|ट्यूबलाइट / LED बैटन:18:Pc|सीलिंग पंखा:18:Nos|टेबल / वॉल फैन:18:Nos|एक्जॉस्ट फैन:18:Nos|इन्वर्टर:18:Nos|बैटरी (इन्वर्टर):18:Nos|स्टेबलाइजर:18:Nos|एक्सटेंशन बोर्ड:18:Pc|होल्डर:18:Pc|इंसुलेशन टेप:18:Roll|कंड्यूट पाइप:18:Meter|सोलर पैनल / लाइट:5:Nos
+🚰 प्लंबिंग / सैनिटरी|पीवीसी पाइप:18:Meter|जीआई पाइप:18:Meter|नल / टोंटी:18:Pc|बॉल वाल्व / गेट वाल्व:18:Pc|पाइप फिटिंग (एल्बो / टी):18:Pc|पानी की टंकी:18:Nos|हैंड पंप / मोटर पंप:18:Nos|वाश बेसिन:18:Nos|टॉयलेट सीट (WC):18:Nos|फ्लश टैंक:18:Nos|सील टेप (PTFE):18:Roll|आरओ / वाटर फिल्टर:18:Nos|वाटर कूलर:18:Nos
+🔩 हार्डवेयर / औजार|ताला:18:Pc|कुंडी / सांकल:18:Pc|बोल्ट / टावर बोल्ट:18:Pc|कब्जा (हिंज):18:Pc|कील:18:Kg|स्क्रू / नट-बोल्ट:18:Kg|हथौड़ा:18:Pc|पाना / प्लास / पेचकस:18:Set|ड्रिल मशीन / बिट:18:Nos|आरी / रंदा:18:Pc|फावड़ा / कुदाल / तसला:18:Pc|सीढ़ी:18:Nos|रस्सी:18:Meter|चेन:18:Meter|गेट / ग्रिल (लोहा):18:Kg|वेल्डिंग रॉड:18:Packet
+✏️ लेखन सामग्री|कॉपी (सिंगल लाइन):0:Nos|कॉपी (डबल लाइन / चौकोर):0:Nos|ड्राइंग बुक:5:Nos|बड़ा रजिस्टर:5:Nos|रसीद बुक / वाउचर बुक:5:Nos|पेंसिल (डिब्बा):0:Box|रबर:0:Pc|शार्पनर (सामान्य):0:Pc|बॉल पेन:18:Box|जेल पेन:18:Pc|स्केच पेन सेट:18:Set|व्हाइटबोर्ड मार्कर:18:Pc|हाइलाइटर:18:Pc|चॉक (सफेद):0:Box|चॉक (रंगीन):0:Box|डस्टर:18:Pc|स्केल (पटरी):18:Pc|ज्यामिति बॉक्स (सेट):5:Box|कलर पेंसिल:0:Box|क्रेयॉन (सेट):0:Box|वाटर कलर:18:Box|ड्राइंग ब्रश:18:Pc|स्याही (बोतल):18:Bottle|स्टांप पैड स्याही:18:Bottle
+📋 ऑफिस / कागज़|A4 पेपर (रिम):18:Ream|चार्ट पेपर (शीट):18:Pc|रंगीन कागज़:18:Packet|कार्बन पेपर:18:Packet|फाइल कवर / फोल्डर:5:Nos|बॉक्स फाइल / रिंग फाइल:5:Nos|क्लिप बोर्ड:18:Pc|स्टैपलर:18:Pc|स्टैपलर पिन:18:Box|पंचिंग मशीन:18:Pc|पेपर क्लिप / यू-पिन:18:Box|गोंद / फेविकोल:18:Bottle|टेप (स्कॉच / ब्राउन):18:Roll|कैंची / कटर:18:Pc|रबर स्टांप / मोहर:18:Pc|स्टांप पैड:18:Pc|कैलकुलेटर (सामान्य):18:Pc|लैमिनेशन पाउच:18:Packet|रबर बैंड:18:Packet|नोटिस बोर्ड / पिन बोर्ड:18:Nos|लिफाफा:5:Packet
+💻 कंप्यूटर / इलेक्ट्रॉनिक|डेस्कटॉप कंप्यूटर:18:Nos|लैपटॉप (नया):18:Nos|प्रिंटर (सामान्य):18:Nos|प्रिंटर कार्ट्रिज / टोनर (नया):18:Nos|स्कैनर:18:Nos|प्रोजेक्टर (सामान्य):18:Nos|LED / स्मार्ट टीवी:18:Nos|पेन ड्राइव / मेमोरी कार्ड:18:Pc|माउस / कीबोर्ड:18:Pc|UPS:18:Nos|हार्ड डिस्क:18:Nos|राउटर / वाई-फाई:18:Nos|सीसीटीवी कैमरा:18:Nos|स्पीकर / माइक / PA सिस्टम:18:Set|टैबलेट:18:Nos|डिजिटल बोर्ड:18:Nos
+🪑 फर्नीचर|कुर्सी (प्लास्टिक / लकड़ी):18:Nos|टेबल / मेज़ (लकड़ी):18:Nos|डेस्क-बेंच (छात्र):18:Set|स्टील अलमारी:18:Nos|रैक / शेल्फ:18:Nos|ब्लैकबोर्ड (लकड़ी / बोर्ड):18:Nos|ग्रीन बोर्ड:18:Nos|व्हाइटबोर्ड (बोर्ड):18:Nos|दरी / टाट-पट्टी:5:Nos|चटाई (मैट):5:Nos|पर्दा:5:Meter|बेंच (स्टाफ / सोफा):18:Nos|डायस / मंच:18:Nos
+🧹 सफाई सामग्री|झाड़ू (घास / सींक):0:Pc|झाड़ू (प्लास्टिक):18:Pc|पोछा / वाइपर:18:Pc|फिनाइल (बोतल):18:Bottle|हैंडवाश (बोतल):18:Bottle|साबुन (टिकिया):5:Pc|सर्फ / डिटर्जेंट:18:Kg|टॉयलेट क्लीनर:18:Bottle|ब्लीचिंग पाउडर:18:Kg|डस्टबिन (कूड़ेदान):18:Nos|बाल्टी (प्लास्टिक):18:Nos|मग (प्लास्टिक):18:Nos|कूड़ा बैग:18:Packet|सेनेटाइजर:18:Bottle|तौलिया / रुमाल:5:Pc
+🍚 मध्याह्न भोजन / रसोई|चावल (MDM):0:Kg|गेहूँ / आटा (MDM):0:Kg|दाल (अरहर / मूंग / चना):0:Kg|आलू / प्याज:0:Kg|हरी सब्जी:0:Kg|नमक (MDM):0:Kg|हल्दी / मिर्च / धनिया (पैक्ड):5:Packet|सरसों तेल / खाद्य तेल:5:Ltr|चीनी / गुड़:5:Kg|अंडा:0:Dozen|केला / मौसमी फल:0:Dozen|दूध:0:Ltr|LPG सिलेंडर (रसोई):5:Nos|थाली / गिलास / कटोरी (सेट):5:Set|कड़ाही / कुकर:5:Nos|गैस चूल्हा / स्टोव:18:Nos|गैस पाइप / रेगुलेटर:18:Nos
+⚽ खेल सामग्री|क्रिकेट बैट / बॉल:5:Set|फुटबॉल:5:Nos|वॉलीबॉल / नेट:5:Nos|बैडमिंटन रैकेट / शटल:5:Set|कैरम बोर्ड / शतरंज:5:Nos|स्किपिंग रस्सी:5:Pc|लूडो / सांप-सीढ़ी:5:Nos|योगा मैट:5:Nos|डम्बल / व्यायाम सामग्री:5:Set|खेल पोशाक / जर्सी:5:Set|मेडल / ट्रॉफी / शील्ड:18:Nos|ढोलक / हारमोनियम:5:Nos
+👕 ड्रेस / बैग / जूते|स्कूल ड्रेस (सेट):5:Set|ड्रेस का कपड़ा:5:Meter|स्वेटर:5:Pc|जूता (स्कूल):5:Pair|मोजा:5:Pair|स्कूल बैग (नया):18:Nos|टाई / बेल्ट / आईकार्ड:18:Set|रेनकोट:18:Pc|कंबल:5:Nos
+🔬 प्रयोगशाला / TLM / शिक्षण सामग्री|प्रयोगशाला उपकरण (बीकर / ट्यूब):18:Set|माइक्रोस्कोप:18:Nos|विज्ञान चार्ट / मॉडल (चार्ट):0:Nos|ग्लोब (शिक्षण):0:Nos|नक्शा / मानचित्र:0:Nos|गणित किट / TLM किट:18:Set|अबेकस / गिनती ब्लॉक:5:Set|कंपास / चाँदा:5:Box|प्राथमिक चिकित्सा बॉक्स:5:Nos
+📚 पुस्तकें / पुस्तकालय|पाठ्यपुस्तक (सेट):0:Set|पुस्तकालय की किताबें:0:Nos|कहानी की किताबें:0:Nos|शब्दकोश / एटलस:0:Nos|अखबार / पत्रिका:0:Nos
+🛠 मरम्मत / अन्य सेवाएँ|मरम्मत कार्य (मिस्त्री / मजदूरी):18:Nos|पुताई / रंगाई (मजदूरी सहित):18:Sq.ft|नामपट्ट / दीवार लेखन:18:Nos|फोटोकॉपी / प्रिंटआउट:18:Nos|फ्लेक्स / बैनर छपाई:18:Sq.ft|कंप्यूटर रिपेयर / AMC:18:Nos|पानी टंकी सफाई:18:Nos|पेस्ट कंट्रोल:18:Nos|ढुलाई / ट्रांसपोर्ट:5:Nos|टेंट / माइक किराया:18:Nos`;
+ const CATS=RAW.trim().split('\n').map(l=>{const p=l.split('|');return{c:p[0],items:p.slice(1).map(x=>{const q=x.split(':');return{n:q[0],g:+q[1],u:q[2]}})}});
+ CATS.forEach(c=>c.items.forEach(it=>{const k=it.n.toLowerCase();if(!(k in PR)){PL.push([it.n,it.g]);PR[k]=it.g}if(!(k in UM))UM[k]=it.u}));
+ const bar=document.querySelector('.bar');
+ const row=document.createElement('div');
+ row.style.cssText='flex:1 0 100%;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--text)';
+ row.innerHTML='<b>📦 सामग्री चुनें</b><select id="catSel" style="font:inherit;font-size:16px;padding:5px;border:1.5px solid #555;border-radius:6px;max-width:62vw"></select><button id="catOpen">सूची खोलें</button>';
+ bar.insertBefore(row,bar.firstChild);
+ const sel=row.querySelector('#catSel');
+ sel.innerHTML='<option value="">— श्रेणी चुनें —</option><option value="all">🔍 सभी सामग्री</option>'+CATS.map((c,i)=>'<option value="'+i+'">'+c.c+'</option>').join('');
+ const pn=document.createElement('div');pn.id='catPn';
+ pn.innerHTML='<div class="cbox"><div class="ch"><b id="cT"></b><button id="cX">✕ बंद</button></div><div id="cMsg"></div><input id="cQ" placeholder="🔍 इस सूची में खोजें..." autocomplete="off"><div id="cL"></div></div>';
+ document.body.appendChild(pn);
+ const cL=pn.querySelector('#cL'),cQ=pn.querySelector('#cQ'),cMsg=pn.querySelector('#cMsg'),cT=pn.querySelector('#cT');
+ const added={};let cur='';let total=0;
+ const HELP='किसी भी सामान पर दबाओ — वह अगली खाली पंक्ति में अपने आप भर जाएगा।';
+ function render(){
+  const q=cQ.value.trim().toLowerCase();cL.innerHTML='';
+  const groups=cur==='all'?CATS:[CATS[+cur]];
+  let any=false;
+  groups.forEach(c=>{
+   const its=c.items.filter(it=>!q||it.n.toLowerCase().includes(q));
+   if(!its.length)return;any=true;
+   if(cur==='all'){const h=document.createElement('div');h.className='cg';h.textContent=c.c;cL.appendChild(h)}
+   its.forEach(it=>{
+    const d=document.createElement('div');d.className='ci'+(added[it.n]?' on':'');
+    const a=document.createElement('span');a.textContent=it.n;
+    if(added[it.n]){const b=document.createElement('span');b.className='bd';b.textContent='✓ ×'+added[it.n];a.appendChild(b)}
+    const s=document.createElement('small');s.textContent='GST '+it.g+'% · '+it.u;
+    d.append(a,s);
+    d.onclick=()=>{add(it);render()};
+    cL.appendChild(d);
+   });
+  });
+  if(!any){const e=document.createElement('div');e.className='ci';e.textContent='कोई सामान नहीं मिला।';cL.appendChild(e)}
+ }
+ function add(it){
+  let tr=[...tb.rows].find(r=>!r.querySelector('input').value.trim());
+  if(!tr){addRow();tr=tb.rows[tb.rows.length-1]}
+  const inp=tr.querySelector('input');
+  inp.value=it.n;
+  try{if(typeof ddClose==='function')ddClose()}catch(e){}
+  try{autoUnit(tr.querySelectorAll('input')[1])}catch(e){}
+  calc();
+  added[it.n]=(added[it.n]||0)+1;total++;
+  cMsg.textContent='✓ "'+it.n+'" → पंक्ति '+([...tb.rows].indexOf(tr)+1)+' में जुड़ा  (कुल जुड़े: '+total+')';
+ }
+ function open(){
+  if(sel.value===''){sel.focus();return}
+  cur=sel.value;cT.textContent=cur==='all'?'🔍 सभी सामग्री':CATS[+cur].c;
+  cQ.value='';cMsg.textContent=HELP;render();pn.style.display='flex';
+ }
+ function close(){pn.style.display='none';cMsg.textContent='';if(total){try{calc()}catch(e){}}total=0}
+ sel.addEventListener('change',open);
+ row.querySelector('#catOpen').onclick=open;
+ pn.querySelector('#cX').onclick=close;
+ pn.addEventListener('pointerdown',e=>{if(e.target===pn)close()});
+ cQ.addEventListener('input',render);
+})();
+</script>
+<script>
+/* ---- RTPS जैसी लाइव हिंदी टाइपिंग: English अक्षर दबाते ही साथ-साथ हिंदी बनती जाए ---- */
+(function(){
+ const lv=el=>!!el&&HI&&hiEl(el);
+ function conv(b){try{return hiWord(b)}catch(e){return b}}
+ function put(el,s,buf,c,v){
+  const out=conv(buf);
+  el.value=v.slice(0,s)+out+v.slice(c);
+  const np=s+out.length;
+  try{el.setSelectionRange(np,np)}catch(e){}
+  el._lb={s:s,buf:buf,out:out};
+ }
+ function liveRun(el){
+  const v=el.value,c=el.selectionStart;
+  if(c==null||el.selectionEnd!==c){el._lb=null;return}
+  let st=el._lb,s,buf;
+  if(st&&v.slice(st.s,st.s+st.out.length)===st.out&&c>=st.s+st.out.length){
+   const t=v.slice(st.s+st.out.length,c);
+   if(t==='')return;
+   if(/^[A-Za-z]+$/.test(t)){s=st.s;buf=st.buf+t}
+   else{el._lb=null;st=null}
+  }else if(st){el._lb=null;st=null}
+  if(!st){
+   const m=/[A-Za-z]+$/.exec(v.slice(0,c));
+   if(!m)return;
+   s=c-m[0].length;buf=m[0];
+  }
+  put(el,s,buf,c,v);
+ }
+ document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!lv(el))return;
+  if(e.isComposing||e.inputType==='insertCompositionText'){
+   setTimeout(()=>{const b=el.value;liveRun(el);if(el.value!==b){try{calc()}catch(x){}try{sched()}catch(x){}}},0);
+   return;
+  }
+  if(e.inputType&&e.inputType!=='insertText'&&e.inputType!=='insertReplacementText'){el._lb=null;return}
+  liveRun(el);
+ },true);
+ document.addEventListener('beforeinput',e=>{
+  const el=e.target;
+  if(e.inputType!=='deleteContentBackward'||!el||!el._lb||!lv(el))return;
+  const st=el._lb,c=el.selectionStart,v=el.value;
+  if(el.selectionEnd!==c||c!==st.s+st.out.length||v.slice(st.s,c)!==st.out)return;
+  e.preventDefault();
+  const buf=st.buf.slice(0,-1);
+  if(!buf){el.value=v.slice(0,st.s)+v.slice(c);try{el.setSelectionRange(st.s,st.s)}catch(x){}el._lb=null}
+  else put(el,st.s,buf,c,v);
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+ },true);
+ document.addEventListener('focusin',e=>{const el=e.target;if(lv(el)){el.setAttribute('autocapitalize','none');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false')}});
+ document.addEventListener('focusout',e=>{if(e.target)e.target._lb=null},true);
+ const _he=hiEl;
+ hiEl=function(e){return _he(e)||(!!e&&e.tagName==='INPUT'&&e.id==='cQ')};
 })();
 </script>
 </body>
