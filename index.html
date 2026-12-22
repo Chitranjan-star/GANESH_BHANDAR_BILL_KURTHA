@@ -1691,7 +1691,7 @@ body.cap td textarea.nmta{font-size:19px;line-height:1.15;min-height:24px}
  const empty=tr=>[...tr.querySelectorAll('input,textarea')].every(e=>!e.value.trim());
  function restore(){tb.querySelectorAll('textarea.nmta').forEach(t=>{if(t.style.fontSize){t.style.fontSize='';t.style.removeProperty('min-height');t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}});[...tb.rows].forEach(tr=>tr.style.display='');if(window.FORCE){window.FORCE=0;fitAll()}}
  function a4Fit(){
-  restore();const z=pg.style.zoom;document.body.classList.add('cap');pg.style.zoom='';
+  restore();if(window.unstretch)unstretch();const z=pg.style.zoom;document.body.classList.add('cap');pg.style.zoom='';
   const rows=[...tb.rows];
   for(let k=rows.length-1;k>=0&&pg.scrollHeight>pg.clientHeight+1;k--){if(empty(rows[k]))rows[k].style.display='none'}
   /* bhari rows bhi na samayein to sirf print ke liye table ke akshar chhote */
@@ -1700,7 +1700,7 @@ body.cap td textarea.nmta{font-size:19px;line-height:1.15;min-height:24px}
   /* ab bhi na samaye to product naam ke akshar bhi chhote, taki neeche kuch na kate */
     for(let n=18;n>=9&&pg.scrollHeight>pg.clientHeight+1;n--)tb.querySelectorAll('textarea.nmta').forEach(t=>{t.style.fontSize=n+'px';t.style.setProperty('min-height','0','important');t.style.height='auto';t.style.height=t.scrollHeight+'px'});
     if(pg.scrollHeight>pg.clientHeight+1)document.getElementById('msg').textContent='⚠️ ek A4 page me itni rows nahi aa rahi, bill do hisson me banayein';
-  if(window.fitText)fitText();
+  if(window.fitText)fitText();if(window.stretchTable)stretchTable();
     document.body.classList.remove('cap');pg.style.zoom=z;
  }
  const _cap=capPage;
@@ -1751,5 +1751,30 @@ h1#ttl{overflow:visible}
 /* heading line: sab kuch beech me */
 #page thead th{vertical-align:middle!important;text-align:center!important}
 </style>
+<style>
+.page .row input,.page tbody td,.page tbody input,.page tbody textarea{font-weight:700!important}
+.page tbody.fill td{padding:0}
+</style>
+<script>
+/* table page ke neeche tak lambi rahe, taki neeche wala hissa upar na aaye */
+(function(){
+ const pg=document.getElementById('page'),fb=document.createElement('tbody');
+ fb.className='fill';fb.innerHTML='<tr>'+'<td></td>'.repeat(8)+'</tr>';tb.after(fb);
+ const td=fb.rows[0].cells[0];
+ function stretch(){
+  td.style.height='0px';fb.style.display='none';
+  const last=pg.querySelector(':scope > .sig');
+  const spare=pg.clientHeight-parseFloat(getComputedStyle(pg).paddingBottom)-(last.offsetTop+last.offsetHeight)-6;
+  if(spare>2){fb.style.display='';td.style.height=Math.floor(spare)+'px'}
+ }
+ window.stretchTable=stretch;
+ window.unstretch=()=>{fb.style.display='none'};
+ const _c=calc;calc=function(){fb.style.display='none';const r=_c.apply(this,arguments);stretch();return r};
+ pg.addEventListener('input',()=>requestAnimationFrame(stretch));
+ window.addEventListener('load',stretch);window.addEventListener('afterprint',stretch);
+ if(document.fonts)document.fonts.ready.then(()=>calc());
+ calc();
+})();
+</script>
 </body>
 </html>
