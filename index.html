@@ -703,7 +703,24 @@ async function svgCap(){
  const box=document.createElementNS(ns,'div');
  box.setAttribute('style','--paper:'+P+';--ink:#000;--text:#111;width:210mm;height:297mm;background:'+P+';position:relative;overflow:hidden;margin:0;padding:0');
  box.appendChild(st);box.appendChild(cl);
- const xml=new XMLSerializer().serializeToString(box);
+ // A4 layout ko pehle naap lo: bhare item ke baad 5 khali line, baaki jagah table me
+ const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;visibility:hidden';
+ document.body.appendChild(fr);
+ let xml;
+ try{
+  const d=fr.contentDocument;d.open();d.write('<!DOCTYPE html><html><head></head><body style="margin:0"></body></html>');d.close();
+  const b=d.importNode(box,true);d.body.appendChild(b);
+  if(d.fonts)await d.fonts.ready;
+  const p=b.querySelector('.page'),rows=[...p.querySelector('#tb').rows],fb=p.querySelector('tbody.fill'),sig=p.querySelector('.sig');
+  const full=r=>[...r.querySelectorAll('input,textarea')].some(e=>(e.getAttribute('value')||(e.tagName==='TEXTAREA'?e.textContent:'')).trim());
+  let last=-1;rows.forEach((r,i)=>{if(full(r))last=i});
+  rows.forEach((r,i)=>r.style.display=i<=last+5?'':'none');
+  const spare=()=>p.clientHeight-parseFloat(d.defaultView.getComputedStyle(p).paddingBottom)-(sig.offsetTop+sig.offsetHeight)-4;
+  if(fb)fb.style.display='none';
+  for(let i=Math.min(last+5,rows.length-1);i>last&&spare()<0;i--)rows[i].style.display='none';
+  if(fb){const td=fb.rows[0].cells[0];td.style.height='0px';fb.style.display='';const n=spare();if(n>0)td.style.height=Math.floor(n)+'px';else fb.style.display='none'}
+  xml=new XMLSerializer().serializeToString(b);
+ }finally{fr.remove()}
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+xml+'</foreignObject></svg>';
  const im=new Image();
  await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('svg'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
