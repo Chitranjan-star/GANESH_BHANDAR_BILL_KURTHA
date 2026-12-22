@@ -469,10 +469,15 @@ function fitAll(){
     need[1]=W*.16;
     if(need.reduce((x,y)=>x+y,0)<=W||z<=8)break;
   }
+  /* column ki chaudai 18 size par hi tay ho, A- dabane se na ghate-badhe */
+  if(z===want&&z<18){need=[W*.07,W*.16,W*.06,W*.08,W*.1,W*.11,W*.11,W*.12];
+    rows.forEach(tr=>[...tr.cells].forEach((td,k)=>{if(k<2)return;need[k]=Math.max(need[k],[...td.querySelectorAll('input')].reduce((a,e)=>a+wid(e,18),0))}));
+    [4,5,6,7].forEach((c,k)=>need[c]=Math.max(need[c],wid(foot[k],18)));
+    ['t1','t2','t3','t4','t5'].forEach(id=>need[7]=Math.max(need[7],wid(document.getElementById(id),18)));}
   need[1]+=Math.max(0,W-need.reduce((x,y)=>x+y,0));
   const sum=need.reduce((x,y)=>x+y,0);
   cols.forEach((c,k)=>c.style.width=(need[k]*100/sum)+'%');
-  const put=e=>{e.style.setProperty('font-size',z+'px','important')};
+  const put=e=>{e.dataset.fs=z+'px';e.style.setProperty('font-size',z+'px','important')};
   const h=window.FORCE?Math.round(z*1.3):Math.max(24,Math.round(z*1.35));
   tbl.querySelectorAll('tbody input').forEach(e=>{e.style.removeProperty('height');if(window.FORCE||z>18)e.style.setProperty('height',h+'px','important')});
   tbl.querySelectorAll('tbody input,tbody textarea,.ti').forEach(put);
@@ -486,6 +491,8 @@ function fitAll(){
   /* CGST/SGST me Rate aur Amount ko unke text ke hisaab se jagah */
   rows.forEach(tr=>tr.querySelectorAll('.split').forEach(d=>{const i=d.querySelectorAll('input');i.forEach(e=>e.style.removeProperty('width'));if(i.length!==2)return;const x=wid(i[0],z),y=wid(i[1],z);if(x&&y){i[0].style.width=(x*100/(x+y))+'%';i[1].style.width=(y*100/(x+y))+'%'}}));
   const lab=document.getElementById('fsv');if(lab)lab.textContent=z<want?z+' (जगह कम)':z;
+  const q=z/18,sz=(sel,px)=>document.querySelectorAll('#page '+sel).forEach(e=>e.style.setProperty('font-size',(px*q).toFixed(1)+'px','important'));
+  sz('thead th:not(:first-child)',14);sz('thead th:first-child',13);sz('th small',11);sz('.lb',13);sz('.tot span',13);sz('.bank',16);
   if(window.growNames)window.growNames();
 }
 function chFs(d){let v=18;try{v=+localStorage.getItem('tblFs')||window.TFS||18}catch(e){v=window.TFS||18}
@@ -672,7 +679,7 @@ let DL=null;
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 function fixCanvas(cv){
  try{
-  const W=cv.width,H=Math.round(W*297/210),ins=Math.round(W*2/210),c=cv.getContext('2d');
+  const W=cv.width,H=Math.round(W*297/210),ins=Math.round(W*5/210),insY=Math.round(W*7/210),c=cv.getContext('2d');
   const dk=(d,i)=>d[i]<90&&d[i+1]<90&&d[i+2]<90;
   let y0=-1,x0=-1;
   const sh=Math.min(cv.height,Math.round(H*0.2));
@@ -680,7 +687,7 @@ function fixCanvas(cv){
   for(let y=0;y<sh&&y0<0;y++){let n=0;for(let x=0;x<W;x+=2)if(dk(t,(y*W+x)*4))n++;if(n>W*0.25)y0=y}
   const sw=Math.min(W,Math.round(W*0.2)),L=c.getImageData(0,0,sw,cv.height).data;
   for(let x=0;x<sw&&x0<0;x++){let n=0;for(let y=0;y<cv.height;y+=2)if(dk(L,(y*sw+x)*4))n++;if(n>H*0.25)x0=x}
-  const sy=y0<0?0:y0-ins,sx=x0<0?0:x0-ins;
+  const sy=y0<0?0:y0-insY,sx=x0<0?0:x0-ins;
   if(Math.abs(sy)<=2&&Math.abs(sx)<=2&&cv.height<=H+2)return cv;
   const o=document.createElement('canvas');o.width=W;o.height=H;
   const g=o.getContext('2d');g.fillStyle=paperHex();g.fillRect(0,0,W,H);
@@ -1706,7 +1713,7 @@ body.cap td textarea.nmta{font-size:19px;line-height:1.15;min-height:24px}
 (function(){
  const pg=document.getElementById('page');
  const empty=tr=>[...tr.querySelectorAll('input,textarea')].every(e=>!e.value.trim());
- function restore(){tb.querySelectorAll('textarea.nmta').forEach(t=>{if(t.style.fontSize){t.style.fontSize='';t.style.removeProperty('min-height');t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}});[...tb.rows].forEach(tr=>tr.style.display='');if(window.FORCE){window.FORCE=0;fitAll()}}
+ function restore(){tb.querySelectorAll('textarea.nmta').forEach(t=>{if(t.style.fontSize){t.style.fontSize='';t.style.removeProperty('min-height');t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}});[...tb.rows].forEach(tr=>tr.style.display='');window.FORCE=0;fitAll()}
  function a4Fit(){
   restore();if(window.unstretch)unstretch();const z=pg.style.zoom;document.body.classList.add('cap');pg.style.zoom='';
   const rows=[...tb.rows];
@@ -1793,5 +1800,11 @@ h1#ttl{overflow:visible}
  calc();
 })();
 </script>
+<style>
+/* upar aur kinare margin */
+.page,body.cap .page{padding:9mm 8mm 7mm!important}
+.page::after{top:7mm!important;left:5mm!important;right:5mm!important;bottom:5mm!important}
+@media print{.page{padding:9mm 8mm 7mm!important}}
+</style>
 </body>
 </html>
