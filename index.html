@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed}
 th,td{border:1.5px solid var(--ink);padding:0;vertical-align:top}
 th{font-size:14px;padding:2px;text-align:center}
 th small{display:flex;justify-content:space-around;font-weight:400;font-size:11px}
-td input{width:100%;border:0;background:transparent;font:inherit;font-size:15px;padding:2px 3px;height:30px;line-height:normal;outline:0;display:block}
+td input{width:100%;border:0;background:transparent;font:inherit;font-size:17px;padding:2px 3px;height:32px;line-height:normal;outline:0;display:block}
 td textarea{width:100%;border:0;background:transparent;font:inherit;font-size:15px;line-height:1.3;padding:3px;height:26px;min-height:26px;resize:none;overflow:hidden;outline:0;display:block;text-align:center}
 td input.r{text-align:center}
 td input{text-align:center}
@@ -136,6 +136,7 @@ body.cap .sig{margin-top:10px}
  <button onclick="bkDownload()" title="सारे सेव बिल और सेटिंग्स की बैकअप फ़ाइल डाउनलोड करें" style="background:#1d6b2f">💾 बैकअप डाउनलोड</button>
  <button onclick="document.getElementById('bkf').click()" title="बैकअप फ़ाइल से सारा डेटा वापस लाएँ" style="background:#6b4a1d">♻ बैकअप रिस्टोर</button><input type="file" id="bkf" style="display:none" onchange="bkRestore(this)">
  <span id="sv" style="align-self:center;color:var(--text);font-size:14px"></span>
+ <span style="display:inline-flex;gap:6px;align-items:center;align-self:center;color:var(--text)"><b>टेबल अक्षर</b><button onclick="chFs(-1)">A−</button><b id="fsv">18</b><button onclick="chFs(1)">A+</button></span>
  <button onclick="addRow()">+ पंक्ति जोड़ें</button>
  <button onclick="document.getElementById('ph').click()">📷 फोटो से भरें</button><input type="file" id="ph" accept="image/*" style="display:none" onchange="photoFill(this)">
  <button id="delb" onclick="delSel()" style="background:#8b1a1a">🗑 हटाएँ</button>
@@ -168,9 +169,9 @@ body.cap .sig{margin-top:10px}
  <div class="row"><b>Address:-</b><input id="ad"></div>
 
  <table>
-  <colgroup><col style="width:6%"><col style="width:15%"><col style="width:9%"><col style="width:10%"><col style="width:13%"><col style="width:14%"><col style="width:14%"><col style="width:19%"></colgroup>
+  <colgroup><col style="width:7%"><col style="width:14%"><col style="width:9%"><col style="width:10%"><col style="width:13%"><col style="width:14%"><col style="width:14%"><col style="width:19%"></colgroup>
   <thead><tr>
-   <th style="white-space:nowrap;font-size:12.5px;padding:2px 0;vertical-align:middle">Sl.No.</th><th>Name fo Produt</th><th>Qty.</th><th>Rate</th>
+   <th style="white-space:nowrap;font-size:12.5px;padding:2px 0;vertical-align:middle">Sr.No.</th><th>Name of Product</th><th>Qty.</th><th>Rate</th>
    <th>Amount</th>
    <th>CGST<small><span>Rate</span><span>Amount</span></small></th>
    <th>SGST<small><span>Rate</span><span>Amount</span></small></th>
@@ -433,7 +434,7 @@ function fmtRate(el){
  rateEdit(el);
 }
 function rateEdit(el){
- const i=el.closest('tr').querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase();
+ const i=el.closest('tr').querySelectorAll('input,textarea:not(.nmta)'),key=i[0].value.trim().toLowerCase();
  const isC=el===i[5],other=isC?i[7]:i[5];
  if(el.value.trim()===''){el.dataset.m='';other.dataset.m='';other.value='';if(key){delete MAP[key];saveMap()}}
  else{el.dataset.m='1';other.dataset.m='1';other.value=el.value;if(key){MAP[key]={c:i[5].value,s:i[7].value};saveMap()}}
@@ -446,19 +447,56 @@ function updSn(){
  rows.forEach((tr,k)=>{const t=k<=last?String(k+1):'';if(tr.cells[0].textContent!==t)tr.cells[0].textContent=t});
 }
 function fitAll(){
- updSn();
- const ins=[...tb.querySelectorAll('input')],tot=[...document.querySelectorAll('.ti')];
- const set=v=>{ins.forEach(e=>{e.style.fontSize=v+'px'});tot.forEach(e=>{e.style.fontSize=v+'px'})};
- let z=14;set(z);
- while(z>10&&ins.some(e=>e.scrollWidth>e.clientWidth)){z--;set(z)}
+  updSn();
+  const tbl=tb.closest('table'),cols=[...tbl.querySelectorAll('col')];
+  let want=18;try{want=+localStorage.getItem('tblFs')||window.TFS||18}catch(e){want=window.TFS||18}
+  const ctx=document.createElement('canvas').getContext('2d');
+  const wid=(e,z)=>{if(!e||!e.value||getComputedStyle(e).display==='none')return 0;const c=getComputedStyle(e);ctx.font=c.fontWeight+' '+z+'px '+c.fontFamily;return Math.ceil(ctx.measureText(e.value).width+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight))+12};
+  if(window.FORCE)want=window.FORCE;
+  const W=tbl.offsetWidth||750,rows=[...tb.rows],foot=['f1','f2','f3','f4'].map(id=>document.getElementById(id));
+  let z=want,need;
+  for(;;z--){
+    need=[W*.07,0,W*.06,W*.08,W*.1,W*.11,W*.11,W*.12];
+    const sp={5:[0,0],6:[0,0]};
+    rows.forEach(tr=>[...tr.cells].forEach((td,k)=>{
+      if(k<2)return;const w=[...td.querySelectorAll('input')].map(e=>wid(e,z));
+      if(sp[k]&&w.length===2){sp[k]=[Math.max(sp[k][0],w[0]),Math.max(sp[k][1],w[1])]}
+      else need[k]=Math.max(need[k],w[0]||0);
+    }));
+    need[5]=Math.max(need[5],sp[5][0]+sp[5][1]);need[6]=Math.max(need[6],sp[6][0]+sp[6][1]);
+    [4,5,6,7].forEach((c,k)=>need[c]=Math.max(need[c],wid(foot[k],z)));
+    ['t1','t2','t3','t4','t5'].forEach(id=>need[7]=Math.max(need[7],wid(document.getElementById(id),z)));
+    need[1]=W*.16;
+    if(need.reduce((x,y)=>x+y,0)<=W||z<=8)break;
+  }
+  need[1]+=Math.max(0,W-need.reduce((x,y)=>x+y,0));
+  const sum=need.reduce((x,y)=>x+y,0);
+  cols.forEach((c,k)=>c.style.width=(need[k]*100/sum)+'%');
+  const put=e=>{e.style.setProperty('font-size',z+'px','important')};
+  const h=window.FORCE?Math.round(z*1.3):Math.max(24,Math.round(z*1.35));
+  tbl.querySelectorAll('tbody input').forEach(e=>{e.style.removeProperty('height');if(window.FORCE||z>18)e.style.setProperty('height',h+'px','important')});
+  tbl.querySelectorAll('tbody input,tbody textarea,.ti').forEach(put);
+  rows.forEach(tr=>put(tr.cells[0]));
+  /* total wale box: column number ke hisaab se chauda, taaki kuch na kate */
+  const tv=[...document.querySelectorAll('.tot input')],box=document.querySelector('.tot');
+  tv.forEach(put);
+  if(box){const m=Math.max(0,...tv.map(e=>wid(e,z)));box.style.gridTemplateColumns='minmax(0,1fr) '+Math.max(m+8,Math.ceil(box.offsetWidth/3))+'px'}
+  /* Name, Address, Date, Invoice: lamba ho to sirf wahi line chhoti */
+  document.querySelectorAll('.page .row input').forEach(e=>{e.style.removeProperty('font-size');let t=parseFloat(getComputedStyle(e).fontSize);while(t>8&&wid(e,t)-10>e.clientWidth){t--;e.style.setProperty('font-size',t+'px','important')}});
+  /* CGST/SGST me Rate aur Amount ko unke text ke hisaab se jagah */
+  rows.forEach(tr=>tr.querySelectorAll('.split').forEach(d=>{const i=d.querySelectorAll('input');i.forEach(e=>e.style.removeProperty('width'));if(i.length!==2)return;const x=wid(i[0],z),y=wid(i[1],z);if(x&&y){i[0].style.width=(x*100/(x+y))+'%';i[1].style.width=(y*100/(x+y))+'%'}}));
+  const lab=document.getElementById('fsv');if(lab)lab.textContent=z<want?z+' (जगह कम)':z;
+  if(window.growNames)window.growNames();
 }
+function chFs(d){let v=18;try{v=+localStorage.getItem('tblFs')||window.TFS||18}catch(e){v=window.TFS||18}
+  v=Math.min(26,Math.max(12,v+d));window.TFS=v;try{localStorage.setItem('tblFs',v)}catch(e){}calc()}
 let EQ=false;try{if(localStorage.getItem('eqamt')==='1'){EQ=true;document.getElementById('eq').checked=true}}catch(e){}
 function setEq(){EQ=document.getElementById('eq').checked;try{localStorage.setItem('eqamt',EQ?'1':'0')}catch(e){}calc()}
 function calc(){
  const dc=pf(document.getElementById('gst').value)/2,ds=dc;
  let sum=0,cg=0,sg=0,rsum=0;
  [...tb.rows].forEach(tr=>{
-  const i=tr.querySelectorAll('input,textarea'),key=i[0].value.trim().toLowerCase(),m=MAP[key];
+  const i=tr.querySelectorAll('input,textarea:not(.nmta)'),key=i[0].value.trim().toLowerCase(),m=MAP[key];
   let cr,sr;
   const pr=PR[key];
   if(i[5].dataset.m==='1'){cr=pf(i[5].value);sr=pf(i[7].value)}
@@ -486,7 +524,7 @@ fit();window.addEventListener('load',fit);if(document.fonts)document.fonts.ready
 
 /* ---- कुल राशि लिखने पर सभी आइटम की राशि अपने-आप एडजस्ट ---- */
 let SNAP=null,tgtT=null;
-function tgtSnap(){calc();SNAP=[...tb.rows].map(tr=>{const i=tr.querySelectorAll('input,textarea');let r=pn(i[2].value);return isNaN(r)?null:r})}
+function tgtSnap(){calc();SNAP=[...tb.rows].map(tr=>{const i=tr.querySelectorAll('input,textarea:not(.nmta)');let r=pn(i[2].value);return isNaN(r)?null:r})}
 function tgtTyped(){clearTimeout(tgtT);tgtT=setTimeout(tgtApply,700)}
 function tgtApply(){
  clearTimeout(tgtT);
@@ -498,7 +536,7 @@ function tgtApply(){
  calc();
  const rows=[];
  [...tb.rows].forEach((tr,k)=>{
-  const i=tr.querySelectorAll('input,textarea'),r0=SNAP[k];
+  const i=tr.querySelectorAll('input,textarea:not(.nmta)'),r0=SNAP[k];
   if(r0===null||r0===undefined||!(r0>0))return;
   let q=parseFloat(i[1].value);if(isNaN(q))q=1;
   rows.push({i,q,r0,cr:pf(i[5].value),sr:pf(i[7].value)});
@@ -539,7 +577,7 @@ function tgpApply(){
  calc();
  const rows=[];
  [...tb.rows].forEach((tr,k)=>{
-  const i=tr.querySelectorAll('input,textarea'),r0=SNAP[k];
+  const i=tr.querySelectorAll('input,textarea:not(.nmta)'),r0=SNAP[k];
   if(r0===null||r0===undefined||!(r0>0))return;
   let q=parseFloat(i[1].value);if(isNaN(q))q=1;
   rows.push({i,q,r0});
@@ -1397,7 +1435,7 @@ setLng=function(v){
 /* Enter dabate hi cursor niche wali row ke usi column me jaye */
 (function(){
  const HEAD=['inv','dt','nm','ad'];
- function editable(el){return el&&el.tagName==='INPUT'&&!el.readOnly&&!el.disabled&&el.type!=='button'&&el.type!=='file'&&el.offsetParent!==null}
+ function editable(el){return el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&!el.readOnly&&!el.disabled&&el.type!=='button'&&el.type!=='file'&&el.offsetParent!==null}
  function go(el,sel){
   if(!el)return;
   el.focus();
@@ -1406,7 +1444,7 @@ setLng=function(v){
  function cellInput(tr,idx){
   if(!tr)return null;
   const td=tr.cells[idx];if(!td)return null;
-  return [...td.querySelectorAll('input')].find(editable)||null;
+  return [...td.querySelectorAll('input,textarea')].find(editable)||null;
  }
  document.addEventListener('focusin',e=>{
   const t=e.target;
@@ -1415,7 +1453,7 @@ setLng=function(v){
  document.addEventListener('keydown',function(e){
   if(e.key!=='Enter'||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
   const el=e.target;
-  if(!el||el.tagName!=='INPUT')return;
+  if(!el||(el.tagName!=='INPUT'&&el.tagName!=='TEXTAREA'))return;
   const td=el.closest('#tb td');
   if(td){
    e.preventDefault();
@@ -1429,7 +1467,7 @@ setLng=function(v){
    if(!next){addRow();next=tb.rows[tb.rows.length-1]}
    let target=cellInput(next,idx);
    /* us row ka dibba nahi mila to pehla bharne wala dibba */
-   if(!target)target=[...next.querySelectorAll('input')].find(editable);
+   if(!target)target=[...next.querySelectorAll('input,textarea')].find(editable);
    if(typeof ddClose==='function')ddClose();
    if(typeof udClose==='function')udClose();
    go(target);
@@ -1597,5 +1635,121 @@ setLng=function(v){
  hiEl=function(e){return _he(e)||(!!e&&e.tagName==='INPUT'&&e.id==='cQ')};
 })();
 </script>
+<style>
+tbody td{vertical-align:middle}
+td textarea.nmta{width:100%;border:0;background:transparent;font:inherit;font-size:17px;line-height:1.35;padding:4px 3px;height:32px;min-height:32px;resize:none;overflow:hidden;outline:0;display:block;text-align:center;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+</style>
+<script>
+/* Product naam: bada text, lamba ho to chhota na ho, niche wali line me wrap ho */
+(function(){
+ const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ function grow(t){t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}
+ function upRow(tr){
+  const td=tr.cells[1];if(!td)return;
+  const inp=td.querySelector('input');
+  if(!inp||td.querySelector('textarea'))return;
+  inp.dataset.mirror='1';inp.style.display='none';
+  const ta=document.createElement('textarea');
+  ta.className='nmta';ta.rows=1;
+  ta.setAttribute('autocomplete','off');ta.setAttribute('spellcheck','false');
+  ta.value=d.get.call(inp);
+  Object.defineProperty(inp,'value',{configurable:true,
+   get(){return d.get.call(inp)},
+   set(v){d.set.call(inp,v);if(ta.value!==v){ta.value=v}grow(ta)}});
+  ta.addEventListener('input',()=>{d.set.call(inp,ta.value);grow(ta);inp.dispatchEvent(new Event('input',{bubbles:true}))});
+  ta.addEventListener('focusout',()=>{if(d.get.call(inp)!==ta.value){d.set.call(inp,ta.value);grow(ta);inp.dispatchEvent(new Event('input',{bubbles:true}))}});
+  td.appendChild(ta);
+  grow(ta);
+ }
+ const _add=addRow;
+ addRow=function(){_add.apply(this,arguments);upRow(tb.rows[tb.rows.length-1])};
+ [...tb.rows].forEach(upRow);
+ const _h=hiEl;
+ hiEl=function(e){
+  if(e&&e.dataset&&e.dataset.mirror==='1')return false;
+  if(e&&e.classList&&e.classList.contains('nmta'))return true;
+  return _h(e);
+ };
+ window.addEventListener('resize',()=>{tb.querySelectorAll('textarea.nmta').forEach(grow)});
+ if(document.fonts)document.fonts.ready.then(()=>{tb.querySelectorAll('textarea.nmta').forEach(grow)});
+})();
+</script>
+<style>
+/* bada text */
+td textarea.nmta,body.cap td textarea.nmta{font-size:22px;font-weight:700;line-height:1.25}
+</style>
+<style>
+/* A4 fit */
+td textarea.nmta{min-height:26px;height:26px;padding:1px 3px}
+body.cap td textarea.nmta{font-size:19px;line-height:1.15;min-height:24px}
+@media print{td textarea.nmta{font-size:19px;line-height:1.15;min-height:24px}}
+</style>
+<script>
+/* A4 me fit: jagah kam ho to neeche ki khali rows print me hata do */
+(function(){
+ const pg=document.getElementById('page');
+ const empty=tr=>[...tr.querySelectorAll('input,textarea')].every(e=>!e.value.trim());
+ function restore(){tb.querySelectorAll('textarea.nmta').forEach(t=>{if(t.style.fontSize){t.style.fontSize='';t.style.removeProperty('min-height');t.style.height='auto';t.style.height=Math.max(26,t.scrollHeight)+'px'}});[...tb.rows].forEach(tr=>tr.style.display='');if(window.FORCE){window.FORCE=0;fitAll()}}
+ function a4Fit(){
+  restore();const z=pg.style.zoom;document.body.classList.add('cap');pg.style.zoom='';
+  const rows=[...tb.rows];
+  for(let k=rows.length-1;k>=0&&pg.scrollHeight>pg.clientHeight+1;k--){if(empty(rows[k]))rows[k].style.display='none'}
+  /* bhari rows bhi na samayein to sirf print ke liye table ke akshar chhote */
+  let f=parseInt(document.getElementById('fsv').textContent)||18;
+  while(pg.scrollHeight>pg.clientHeight+1&&f>8){window.FORCE=--f;fitAll()}
+  /* ab bhi na samaye to product naam ke akshar bhi chhote, taki neeche kuch na kate */
+    for(let n=18;n>=9&&pg.scrollHeight>pg.clientHeight+1;n--)tb.querySelectorAll('textarea.nmta').forEach(t=>{t.style.fontSize=n+'px';t.style.setProperty('min-height','0','important');t.style.height='auto';t.style.height=t.scrollHeight+'px'});
+    if(pg.scrollHeight>pg.clientHeight+1)document.getElementById('msg').textContent='⚠️ ek A4 page me itni rows nahi aa rahi, bill do hisson me banayein';
+  if(window.fitText)fitText();
+    document.body.classList.remove('cap');pg.style.zoom=z;
+ }
+ const _cap=capPage;
+ capPage=async function(){calc();a4Fit();try{return await _cap()}finally{restore()}};
+ window.addEventListener('beforeprint',a4Fit);window.addEventListener('afterprint',restore);
+})();
+</script>
+<script>
+window.growNames=()=>tb.querySelectorAll('textarea.nmta').forEach(t=>{const f=window.FORCE;if(f){t.style.setProperty('min-height','0','important')}else t.style.removeProperty('min-height');t.style.height='auto';t.style.height=Math.max(f?0:26,t.scrollHeight)+'px'});
+document.querySelector('.page').addEventListener('input',e=>{if(e.target.closest('.row'))fitAll()});
+calc();if(document.fonts)document.fonts.ready.then(()=>calc());
+</script>
+<style>
+h1#ttl{overflow:visible}
+.lb{white-space:normal;line-height:1.1}
+#dd .ddi b,#catPn .ci small,.row b{overflow-wrap:anywhere}
+</style>
+<script>
+/* Koi text na kate: jo box me na aaye uske akshar utne chhote ho jate hain */
+(function(){
+ const pg=document.getElementById('page');
+ function one(e){
+  if(e.style.display==='none'||!e.clientWidth)return;
+  if(e.dataset.fs===undefined)e.dataset.fs=e.style.fontSize;
+  e.style.fontSize=e.dataset.fs;
+  if(!e.value)return;
+  let s=parseFloat(getComputedStyle(e).fontSize);
+  while(s>5&&e.scrollWidth>e.clientWidth){s-=.5;e.style.fontSize=s+'px'}
+ }
+ const all=()=>pg.querySelectorAll('input').forEach(one);
+ window.fitText=all;
+ const _calc=calc;calc=function(){const r=_calc.apply(this,arguments);all();return r};
+ pg.addEventListener('input',()=>requestAnimationFrame(all));
+ pg.addEventListener('focusout',()=>requestAnimationFrame(all));
+ const _cap=capPage;capPage=async function(){return await _cap.apply(this,arguments)};
+ window.addEventListener('resize',all);window.addEventListener('load',all);
+ window.addEventListener('beforeprint',all);window.addEventListener('afterprint',all);
+ if(document.fonts)document.fonts.ready.then(all);
+ all();
+})();
+</script>
+<style>
+/* Sr.No. saaf aur poora */
+#page thead th:first-child{font-size:13px!important;font-weight:700;overflow:visible}
+#page tbody td.sn{font-size:17px;font-weight:700;padding:0 1px;white-space:nowrap}
+</style>
+<style>
+/* heading line: sab kuch beech me */
+#page thead th{vertical-align:middle!important;text-align:center!important}
+</style>
 </body>
 </html>
