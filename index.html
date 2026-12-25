@@ -1806,5 +1806,147 @@ h1#ttl{overflow:visible}
 .page::after{top:7mm!important;left:5mm!important;right:5mm!important;bottom:5mm!important}
 @media print{.page{padding:9mm 8mm 7mm!important}}
 </style>
+<script>
+/* ---- Google Hindi Input जैसी टाइपिंग: हर अक्षर पर Google का सही शब्द + सुझाव पट्टी ---- */
+(function(){
+ const GCX={};
+ const uniq=a=>{const s=new Set(),o=[];a.forEach(x=>{if(x&&!s.has(x)){s.add(x);o.push(x)}});return o};
+ function ctxWords(el,st){
+  const toks=el.value.slice(0,st).trim().split(/\s+/).filter(Boolean).slice(-2);
+  const out=[];
+  for(let i=toks.length-1;i>=0;i--){
+   const t=toks[i],e=CONVLOG[t]||(/^[A-Za-z]+$/.test(t)?t.toLowerCase():null);
+   if(!e)break;out.unshift(e);
+  }
+  return out;
+ }
+ function phraseTr(text,n){
+  if(GCX[text])return Promise.resolve(GCX[text]);
+  if(!navigator.onLine)return Promise.resolve([]);
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),3500);
+  const u='https://inputtools.google.com/request?text='+encodeURIComponent(text)+'&itc=hi-t-i0-und&num=8&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage';
+  return fetch(u,{signal:ac.signal}).then(r=>r.json()).then(d=>{
+   clearTimeout(t);
+   const c=(d&&d[0]==='SUCCESS'&&d[1]&&d[1][0]&&d[1][0][1])||[];
+   const r=c.map(x=>x.trim().split(/\s+/)).filter(p=>p.length===n).map(p=>p[p.length-1]);
+   if(r.length)GCX[text]=r;
+   return r;
+  }).catch(()=>{clearTimeout(t);return []});
+ }
+ function ctxTr(lw,ctx){return ctx.length?phraseTr(ctx.concat(lw).join(' '),ctx.length+1):Promise.resolve([])}
+
+ const gs=document.createElement('div');gs.id='gs';
+ gs.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:500;display:none;gap:6px;overflow-x:auto;white-space:nowrap;background:#fff;color:#000;border-top:2px solid #000;padding:6px 8px;box-shadow:0 -2px 8px rgba(0,0,0,.3);-webkit-overflow-scrolling:touch';
+ document.body.appendChild(gs);
+ const st0=document.createElement('style');
+ st0.textContent='@media print{#gs{display:none!important}}#gs .c{flex:0 0 auto;display:inline-block;margin-right:6px;padding:7px 14px;border:1.5px solid #555;border-radius:18px;background:#f4f4f4;font-size:20px;font-family:Kokila,"Noto Serif Devanagari","Nirmala UI",serif;cursor:pointer}#gs .c.g{border-color:#1a56c4;background:#e8f0ff}#gs .c.on{background:#d9f2d0;border-color:#0a6b1f;font-weight:700}#gs .c.e{background:#fff;border-style:dashed;font-family:Arial,sans-serif;font-size:17px}';
+ document.head.appendChild(st0);
+ let S=null,T=null;
+ function place(){
+  const vv=window.visualViewport;
+  gs.style.bottom=vv?Math.max(0,window.innerHeight-(vv.height+vv.offsetTop))+'px':'0';
+ }
+ if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
+ function hide(){gs.style.display='none';S=null}
+ function valid(){return !!S&&S.el.value.substr(S.st,S.cur.length)===S.cur}
+ function draw(){
+  if(!S)return;
+  if(!valid()){hide();return}
+  const items=[];
+  S.g.forEach(x=>items.push([x,'g']));
+  items.push([S.base,'']);
+  S.loc.forEach(x=>items.push([x,'']));
+  items.push([S.orig,'e']);
+  const seen=new Set();gs.innerHTML='';
+  items.forEach(([x,k])=>{
+   if(!x||seen.has(x))return;seen.add(x);
+   const b=document.createElement('span');b.className='c '+k+(x===S.cur?' on':'');b.textContent=x;
+   b.addEventListener('pointerdown',e=>e.preventDefault());
+   b.addEventListener('click',()=>pick(x));
+   gs.appendChild(b);
+  });
+  place();gs.style.display='flex';gs.scrollLeft=0;
+ }
+ /* शब्द की जगह x रखो, कर्सर ठीक रखो */
+ function swap(x){
+  const {el,st,cur}=S;
+  const diff=x.length-cur.length,cs=el.selectionStart,ce=el.selectionEnd,a=st+cur.length;
+  el.value=el.value.slice(0,st)+x+el.value.slice(a);
+  if(document.activeElement===el&&cs!=null){
+   const adj=q=>q>=a?q+diff:(q>st?st+x.length:q);
+   try{el.setSelectionRange(adj(cs),adj(ce))}catch(e){}
+  }
+  const b=el._lb;
+  if(b&&b.s===st&&b.out===cur)b.out=x;
+  if(LC&&LC.el===el&&LC.conv===cur){LC.conv=x;LC.pos+=diff}
+  S.cur=x;
+  try{calc()}catch(e){}
+  try{sched()}catch(e){}
+ }
+ function pick(x){
+  if(!valid()){hide();return}
+  swap(x);
+  if(x!==S.orig){
+   try{HDU[S.lw]=x;localStorage.setItem('gb_hidict',JSON.stringify(HDU))}catch(e){}
+   CONVLOG[x]=S.lw;
+  }
+  draw();
+ }
+ function mk(el,st,cur,orig){
+  const same=S&&S.el===el&&S.orig===orig;
+  let loc=[];try{loc=hiVariants(cur).slice(0,10)}catch(e){}
+  S={el:el,st:st,cur:cur,orig:orig,lw:orig.toLowerCase(),base:cur,g:same?S.g:[],loc:loc};
+ }
+ function refine(el,buf,s){
+  const lw=buf.toLowerCase();
+  if(!/^[A-Za-z]+$/.test(buf)||HDU[lw]||HD[lw])return;
+  const ctx=ctxWords(el,s);
+  Promise.all([ctxTr(lw,ctx),gTr(lw)]).then(([cc,wc])=>{
+   if(!S||S.el!==el||S.st!==s||S.orig!==buf||!valid())return;
+   const list=uniq(cc.concat(wc||[]));
+   if(!list.length)return;
+   S.g=list;
+   if(list[0]!==S.cur){swap(list[0]);CONVLOG[list[0]]=lw}
+   draw();
+  });
+ }
+ function handle(el){
+  const b=el._lb;
+  if(b&&el.value.substr(b.s,b.out.length)===b.out){
+   mk(el,b.s,b.out,b.buf);
+   draw();
+   clearTimeout(T);
+   if(typeof GG!=='undefined'&&GG){const buf=b.buf,s=b.s;T=setTimeout(()=>refine(el,buf,s),120)}
+  }else if(S&&S.el===el&&!valid()){hide()}
+ }
+ document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!el||!HI||!hiEl(el))return;
+  if(e.isComposing||e.inputType==='insertCompositionText'){setTimeout(()=>handle(el),70);return}
+  handle(el);
+ });
+ /* बिना live वाले रास्ते (स्पेस पर बना शब्द) के लिए */
+ gUp=function(el,w,h,st){
+  const lw=w.toLowerCase();
+  if(!/^[A-Za-z]+$/.test(w)||HDU[lw]||HD[lw])return;
+  const ctx=ctxWords(el,st);
+  Promise.all([ctxTr(lw,ctx),gTr(lw)]).then(([cc,wc])=>{
+   const list=uniq(cc.concat(wc||[]));
+   if(!list.length||!document.body.contains(el)||el.value.substr(st,h.length)!==h)return;
+   if(!(S&&S.el===el&&S.st===st&&S.orig===w))mk(el,st,h,w);
+   S.g=list;
+   if(list[0]!==S.cur){swap(list[0]);CONVLOG[list[0]]=lw}
+   draw();
+  });
+ };
+ const _hr=hiRun;
+ hiRun=function(el,e){
+  const b=LC;
+  _hr(el,e);
+  if(HI&&LC&&LC!==b&&LC.el===el){mk(el,LC.pos-1-LC.conv.length,LC.conv,LC.orig);draw()}
+ };
+ document.addEventListener('focusout',()=>{setTimeout(()=>{if(S&&document.activeElement!==S.el)hide()},250)},true);
+})();
+</script>
 </body>
 </html>
