@@ -1988,5 +1988,38 @@ h1#ttl{overflow:visible}
  };
 })();
 </script>
+<script>
+/* एक बिल में नाम/पता बदलो तो उसी समूह के सारे (ऊपर-नीचे) बिलों में अपने आप वही नाम-पता */
+(function(){
+ let T=null;
+ function syncNow(){
+  if(loading||SWAP)return;
+  const ids=grpIds();
+  if(ids.length<2)return;
+  const nm=$('nm').value,ad=$('ad').value;
+  let ch=false;
+  ids.forEach(k=>{
+   if(k===curId||!STORE[k])return;
+   const d=STORE[k].d;
+   if(d.nm!==nm||d.ad!==ad){d.nm=nm;d.ad=ad;STORE[k].t=Date.now();ch=true}
+  });
+  if(!ch)return;
+  try{localStorage.setItem(SK,JSON.stringify(STORE))}catch(e){}
+  const a=document.activeElement;
+  let s0=null,e0=null;
+  if(a&&(a.id==='nm'||a.id==='ad')){s0=a.selectionStart;e0=a.selectionEnd}
+  refreshStack();
+  if(a&&s0!=null){
+   try{if(document.activeElement!==a)a.focus();a.setSelectionRange(s0,e0)}catch(x){}
+  }
+  flash('✔ नाम-पता सारे '+ids.length+' बिलों में एक जैसा');
+ }
+ function later(){clearTimeout(T);T=setTimeout(syncNow,900)}
+ const _s=sched;
+ sched=function(){_s();later()};
+ document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='nm'||t.id==='ad'))later()});
+ document.addEventListener('focusout',e=>{const t=e.target;if(t&&(t.id==='nm'||t.id==='ad')){clearTimeout(T);setTimeout(syncNow,80)}},true);
+})();
+</script>
 </body>
 </html>
