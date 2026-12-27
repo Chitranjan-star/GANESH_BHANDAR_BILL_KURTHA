@@ -1948,5 +1948,45 @@ h1#ttl{overflow:visible}
  document.addEventListener('focusout',()=>{setTimeout(()=>{if(S&&document.activeElement!==S.el)hide()},250)},true);
 })();
 </script>
+<script>
+/* नीचे नया बिल: ऊपर वाले बिल का नाम-पता अपने आप; बिल कॉपी: पूरे बिल-समूह (सारे नीचे-ऊपर वाले बिल) की कॉपी */
+(function(){
+ const _ab=addBelow;
+ addBelow=function(){
+  const up=getData(),before=curId;
+  _ab();
+  if(curId!==before){
+   $('nm').value=up.nm||'';
+   $('ad').value=up.ad||'';
+   try{calc()}catch(e){}
+   clearTimeout(sT);sT=setTimeout(saveNow,50);
+  }
+ };
+ const _ci=copyInv;
+ copyInv=function(id){
+  if(!STORE[id])return;
+  clearTimeout(sT);saveNow();
+  const gi=GM[id]&&GM[id].g;
+  const ids=gi?Object.keys(GM).filter(k=>GM[k].g===gi&&STORE[k]).sort((a,b)=>GM[a].o-GM[b].o):[id];
+  if(ids.length<2)return _ci(id);
+  const g=newId(),base=Date.now(),nids=[];
+  ids.forEach((k,j)=>{
+   const d=JSON.parse(JSON.stringify(STORE[k].d));
+   d.inv=nextInv();
+   const nid=newId();
+   STORE[nid]={id:nid,t:Date.now()+j,tot:STORE[k].tot,d:d};
+   GM[nid]={g:g,o:base+j};
+   nids.push(nid);
+  });
+  try{localStorage.setItem(SK,JSON.stringify(STORE))}catch(e){}
+  saveGM();
+  curId=nids[0];
+  setData(STORE[curId].d);
+  try{localStorage.setItem(CK,curId)}catch(e){}
+  closeSp();window.scrollTo(0,0);
+  flash('✔ '+ids.length+' बिल कॉपी होकर ऊपर-नीचे नए बन गए');
+ };
+})();
+</script>
 </body>
 </html>
